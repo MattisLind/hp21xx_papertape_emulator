@@ -1,37 +1,45 @@
 # HP 21XX Paper Tape Emulator
 
-The latest hardware version is **V2.0** (V2). V2.0 uses a **full-size SD card** and requires the **V2 enclosure**, which is the latest enclosure revision in [`box/cad`](box/cad). Earlier boards use microSD cards and the earlier enclosure. **Firmware V2.0 requires the V2.0 board** because its activity LED circuit uses active-low drive.
+![Assembled V2 emulator in its enclosure](V2InABox.JPG)
 
-The current repository **HEAD is V2.0**. All V1.1 files, including firmware,
-release binaries, PCB design and enclosure, are preserved at the
-[`V1.1` Git tag](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/V1.1).
-Browse that tag or check it out with `git switch --detach V1.1` to use the
-complete V1.1 revision.
+This standalone paper tape reader and punch connects an HP 21xx computer to files on an SD card. Select a tape image on the OLED display to load a program into the HP, or select a punch file to capture the HP’s output. Three buttons control the emulator. To copy tape images to or from a modern computer, connect it over USB-C and select USB mass storage mode.
 
-The idea to this project come from this page: [newton.freehostia.com/hp](https://newton.freehostia.com/hp/). A simple PIC processor connected to the ubiquitous HP 12566 Microcircuit boards that provide 16 bits of general input and output with a simple handshake. The software interface is identical to the one used for the paper tape reader and paper tape punch. The interface originally used for punch and reader, 12597A is a +12V level interface which made them a bit harder to interface. The 12566A board which used just standard +5V signals was easier to work with and I had plenty of them.
+The project grew out of a PIC-based reader for the HP 12566 microcircuit interface. I wanted to load programs without keeping a PC next to the HP and to save the output of programs running on the machine. The emulator supports the 5 V HP 12566 interface and the +12 V HP 12597 reader and punch interfaces. [Original project](https://newton.freehostia.com/hp/)
 
-So I thought I should make my own, but then I thought, why involve a PC. I could store the files I wished to download on a small SD-card and have a small display and a couple of buttons to interact with to select what file I wanted to download into the machine! And then there was this idea, why not make it work as a punch as well so that I can take the output from the HP computer and store it on a file that subsequently can be uploaded. Useful if one would try compiling some small program on it.
+## V2.1 hardware and OLED polarity
 
-## Progress
+**V2.1 uses the same firmware, full-size SD card and enclosure as V2.0.** The change is a pair of solder jumpers for the OLED power pins. The two displays below use the same four-pin connector, but one has GND on pin 1 and VCC on pin 2, while the other reverses them. Pins 3 and 4 carry SCL and SDA on both. Some displays have polarity jumpers on the back. V2.1 makes it easier to select the polarity on the emulator board before fitting the display.
 
-Now I am able to both read files into the computer and punch from the computer. Here is a quick video showing when a Chess program is loaded into my HP 2100S.
+![Two OLED modules with VCC and GND in opposite positions on the header](DisplayProblem.JPG)
+
+With power disconnected, read the **GND** and **VCC** markings on your display. On the component side of the emulator board, locate **JP3** (display pin 1) and **JP2** (display pin 2). On each jumper, solder the centre pad to **one** outer pad. Set both jumpers to the same side using the table below. Left and right assume you are looking at the component side with OLED header pins 1 through 4 running left to right.
+
+| Display pin 1 | Display pin 2 | Solder bridge on both JP3 and JP2 |
+| --- | --- | --- |
+| GND | VCC (+3.3 V) | Centre to left (pads 1–2) |
+| VCC (+3.3 V) | GND | Centre to right (pads 2–3) |
+
+Earlier V1.x boards use microSD cards and the earlier enclosure. The complete V1.1 revision, including the PCB, enclosure and firmware, is available at the [V1.1 Git tag](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/V1.1).
+
+## Using the emulator
+
+This video shows the emulator loading a chess program into my HP 2100S.
 
 [![Watch the video](./Running%20Chess%20on%20HP%202100S.png)](https://www.youtube.com/shorts/xUi1qgBoRDE)
 
-Loading of the 72 k abolute binary files takes place when the red LED light up for a few seconds. It fills up the entire 32k Word memory space of the HP 2100.
+The red activity LED lights for a few seconds while the HP reads the 72 kB absolute binary into its 32K words of memory.
 
+![Earlier emulator board with a microSD card](./PaperTapeEmulator.JPG)
 
-![picture of the gadget](./PaperTapeEmulator.JPG)
+The earlier board shown above has the same three controls as V2: Up, Down and Select. The green LED indicates power. The emulator can draw power from USB-C or from the HP through the 26-pin ribbon connector.
 
-The photo shows the earlier board with a microSD card; V2 uses a full-size SD card. There are three buttons, Up, Down and Select, and a small 128x64 OLED panel to configure and control it. The USB-C connector can be used to power the device unless powered over the 26 pin ribbon connector. The green LED indicates power and the red LED indicates activity.
+From the main menu, choose the reader or punch and press Select. Use Up and Down to browse files, then press Select to use the highlighted file and return to the main menu. The punch can append to an existing file or create a new file with a sequence number.
 
-The UI is rather simple. Simply navigating up and down and press the select button. The main menu have two menu items, one to select the reader file and one select the punch file. Pressing select will get you to a file selct menu where the currently selected file is shown and where you can navigate to the file you want to select. Pressing select also exits back to the main menu. On the punch menu there are also an option to create a new file with a sequence number. If an existing file is selected it will append to that file.
+Holding a button for two seconds in the main menu gives access to three more functions.
 
-Since there are only three buttons the UI also have special actions when pressing a button for 2 seconds. A long press on the select menu brings up the configuration menu. In here you can set if signals are active high or active low. For 12566A and 12566B there are two board revsions which get you to choose from active high (POS TRUE) or active low (GND TRUE) data. The active high or low for hand shake signals are configurable on both these cards. The 12566C has all parameters configurable. You should check yoour board so that it matches the config you set in this menu. There is also an option to configure 12V signals or 5V signals. 5V is used for 12566 boards while 12V is used for 12597 boards. You cannot mix a 12566 board and a 12566 board and connect them simultaneously to the paper tape emulator. There are also certain variants of the 12597 board that have -12V signals. This type of board is not supported. Unless you convert the board to +12V.
-
-If you long press on the Down button when in the main menu the currently selected file will be rewound to the beginning so that it can be read again.
-
-If you long press on the Up button the USB MSC mode will be stated and all emulation is stopped. This will allow you to browse the contents from a host computer if the emulator is connected over USB-C. This feature is now active. The STM32F103 have a very small memory and it will take a while for the MCU to transfer big amounts to the host. Unfortunately it seems like at least Windows 10 wants to read about 16000 blocks from the disk when it is mounted. This takes quite some time and will ead to that the drive is not showing up active in the computer. Probably because the file system is 8Gb. I think that by making the partition smaller it will read less from the disk when moounting it. A 32 Meg partition will easily hold all the paper tapes you ever will use on a HP21xx machine.
+* **Select** opens the configuration menu. Match the data and handshake polarity to each HP interface card. Different 12566A and 12566B revisions use POS TRUE or GND TRUE data, and their handshake polarity is configurable. The 12566C also supports configurable data polarity. The voltage setting applies to both reader and punch, so use either 5 V 12566 cards or +12 V 12597 cards together. A −12 V 12597 variant requires conversion to +12 V before use.
+* **Down** rewinds the selected reader file so the HP can read it again.
+* **Up** pauses emulation and exposes the SD card as a USB mass storage device. Transfers through the STM32F103 can be slow. A 32 MB partition has ample room for a collection of HP paper tapes.
 
 ## BOM
 
@@ -154,23 +162,21 @@ commit `cda057318bec196183d4cc92b01bc1dd64bbfb02`, and
 [TinyUSB-Arduino-STM32](https://github.com/code-fiasco/TinyUSB-Arduino-STM32)
 commit `d722701738f48234fd9fb6a4110e7885ef2393da`.
 
-The V2.0 board connects D1 to 3.3 V so PC13 sinks its current through
+Both V2.0 and V2.1 connect D1 to 3.3 V so PC13 sinks its current through
 R3 (1 kΩ). Firmware V2.0 uses active-low LED drive: LOW turns the activity LED
-on and HIGH turns it off. It requires the V2.0 board; on older boards with
-the original active-high LED circuit its indication will be inverted. Use
-firmware V1.1 for those earlier boards. See the [schematic review](kicad/hp21xx_papertape_emulator/schematic-review.md)
+on and HIGH turns it off. V1.x boards use an active-high LED circuit and the V1.x firmware. See the [schematic review](kicad/hp21xx_papertape_emulator/schematic-review.md)
 for component selections, decoupling placement and the JTAG reset pull-up
 analysis. R64/R76 now use 2.2 kΩ pull-downs to hold those MOSFET gates low
 during reset.
 
-### Serial programming the V2.0 board
+### Serial programming V2.0 and V2.1 boards
 
 The STM32 factory bootloader programs the board through USART1 on J2.
 Use a USB–UART adapter such as an FT232 configured for **3.3 V logic on
 TX and RX**. **Do not use RS-232 or 5 V TTL signaling.** Power the board
 through USB-C and leave J2 pin 1 unconnected.
 
-| USB–UART adapter | V2.0 board |
+| USB–UART adapter | V2.0 / V2.1 board |
 | --- | --- |
 | TX | J2 pin 3 (STM32 RX) |
 | RX | J2 pin 2 (STM32 TX) |
@@ -208,7 +214,7 @@ docker run --rm --platform linux/amd64 --device /dev/ttyUSB0 \
 ### Data polarity correction
 
 The matching V1.2 release for V1.x boards is maintained on branch
-`firmware/v1.2`, based on the `V1.1` tag. Main retains the V2.0 board target.
+`firmware/v1.2`, based on the `V1.1` tag. Main builds the V2.0 firmware for both V2.0 and V2.1 boards.
 
 Reader and punch data settings now match the configured logic sense. For
 GND TRUE interfaces use `reader.dataActiveHigh=0` and
@@ -218,8 +224,7 @@ Normal buffered SD writes and the original display are retained.
 
 ### V2.0
 
-V2.0 requires the V2.0 board with its revised activity LED circuit and full-size
-SD socket. It includes active-low activity LED drive and displays `V2.0` in the
+Firmware V2.0 supports both V2.0 and V2.1 boards. It includes active-low activity LED drive and displays `V2.0` in the
 menu header. The release binary is
 [`hp21xx_papertape_emulator.ino.v2.0.bin`](binaries/hp21xx_papertape_emulator.ino.v2.0.bin).
 V2.0 hardware also requires the latest V2 enclosure in [`box/cad`](box/cad).
