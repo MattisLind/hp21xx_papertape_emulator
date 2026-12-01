@@ -6,7 +6,89 @@ This standalone paper tape reader and punch connects an HP 21xx computer to file
 
 The project grew out of a PIC-based reader for the HP 12566 microcircuit interface. I wanted to load programs without keeping a PC next to the HP and to save the output of programs running on the machine. The emulator supports the 5 V HP 12566 interface and the +12 V HP 12597 reader and punch interfaces. [Original project](https://newton.freehostia.com/hp/)
 
-## V2.1 hardware and OLED polarity
+
+
+## Using the emulator
+
+### Preparing the SD card
+
+The emulator supports FAT12, FAT16 and FAT32 filesystems, including long filenames. exFAT, NTFS and other filesystems are not supported.
+
+It is recommended to create a single partition of approximately **32 MB**, preferably formatted as FAT16, using an MBR partition table. The physical SD card can be much larger, with the remaining space left unallocated.
+
+Accessing large partitions, particularly when using the emulator in USB mass storage mode, can be very slow. A 32 MB partition provides plenty of storage for a large collection of HP paper tape images.
+
+### Files and directory structure
+
+All paper tape images should be placed in a directory called `tapes` in the root of the SD card. This directory is shared by both the paper tape reader and punch and is automatically created by the emulator if it does not already exist.
+
+Paper tape images are stored as raw binary files. There is no requirement for a particular file extension.
+
+The directory structure of the SD card could look like this:
+
+- `/tapes/`
+    - `CHESS.BIN`
+    - `BASIC.ABS`
+    - `ALGOL.ABS`
+    - `PUNCH000.BIN`
+- `/ptape.cfg`
+
+The current firmware supports up to 32 files in the tape directory, with filenames of up to 63 bytes. Subdirectories are not supported by the file selection menu.
+
+The `ptape.cfg` file contains the interface configuration and the selected reader and punch filenames. There is no need to manually create or copy this file to a newly formatted SD card. The emulator starts with default settings and automatically creates or updates the configuration file whenever settings are saved.
+
+### Operating the emulator
+
+The emulator is operated using three buttons: **Up**, **Down** and **Select**. The green LED indicates power, while the red LED indicates activity.
+
+The main menu displays the currently selected files for the paper tape reader and punch.
+
+Use the Up and Down buttons to select either the reader or the punch, then press Select to enter the file selection menu. Use Up and Down to browse the available files and press Select to confirm the selection.
+
+When selecting a punch file, it is possible to either append data to an existing file or create a new file. New punch files are automatically assigned filenames such as `PUNCH000.BIN`, `PUNCH001.BIN`, and so on.
+
+### Button functions
+
+Holding a button for approximately two seconds from the main menu provides access to additional functions.
+
+| Button | Short press | Long press (2 seconds) |
+|---|---|---|
+| Up | Move selection up | Enter USB mass storage mode |
+| Down | Move selection down | Rewind the selected reader tape |
+| Select | Confirm selection | Enter the configuration menu |
+
+### Configuration
+
+Press and hold Select to enter the configuration menu. The data polarity and handshake signal polarity can be configured independently for the reader and punch.
+
+Make sure that these settings match the configuration of the HP interface cards.
+
+The interface voltage can be set to either 5 V for the HP 12566 interface or +12 V for the HP 12597 interface. This voltage setting applies to both the reader and punch.
+
+The configuration is automatically saved to the SD card and restored the next time the emulator is powered on.
+
+### Rewinding a paper tape
+
+Press and hold Down to rewind the currently selected reader file. This resets the file position to the beginning of the file, allowing the HP computer to read the same paper tape again without having to reselect it.
+
+### USB mass storage mode
+
+The contents of the SD card can be accessed directly from a modern computer without removing the card from the emulator.
+
+1. Connect the emulator to the computer using a USB data cable.
+2. Press and hold Up to enter USB mass storage mode.
+3. The SD card appears as a removable USB storage device.
+4. Copy paper tape images to or from the `tapes` directory.
+5. Safely eject or unmount the USB storage device on the computer.
+6. Press Select on the emulator to exit USB mass storage mode and resume normal operation.
+
+Paper tape emulation is suspended while USB mass storage mode is active.
+
+USB transfer speeds are limited by the STM32F103 and the SD card interface. Using a small partition, as recommended above, helps reduce the time required by the host computer to access the filesystem.
+
+## Building
+
+### V2.1 hardware and OLED polarity
 
 **V2.1 uses the same firmware, full-size SD card and enclosure as V2.0.** The change is a pair of solder jumpers for the OLED power pins. The two displays below use the same four-pin connector, but one has GND on pin 1 and VCC on pin 2, while the other reverses them. Pins 3 and 4 carry SCL and SDA on both. Some displays have polarity jumpers on the back. V2.1 makes it easier to select the polarity on the emulator board before fitting the display.
 
@@ -21,27 +103,7 @@ With power disconnected, read the **GND** and **VCC** markings on your display. 
 
 Earlier V1.x boards use microSD cards and the earlier enclosure. The complete V1.1 revision, including the PCB, enclosure and firmware, is available at the [V1.1 Git tag](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/V1.1).
 
-## Using the emulator
-
-This video shows the emulator loading a chess program into my HP 2100S.
-
-[![Watch the video](./Running%20Chess%20on%20HP%202100S.png)](https://www.youtube.com/shorts/xUi1qgBoRDE)
-
-The red activity LED lights for a few seconds while the HP reads the 72 kB absolute binary into its 32K words of memory.
-
-![Earlier emulator board with a microSD card](./PaperTapeEmulator.JPG)
-
-The earlier board shown above has the same three controls as V2: Up, Down and Select. The green LED indicates power. The emulator can draw power from USB-C or from the HP through the 26-pin ribbon connector.
-
-From the main menu, choose the reader or punch and press Select. Use Up and Down to browse files, then press Select to use the highlighted file and return to the main menu. The punch can append to an existing file or create a new file with a sequence number.
-
-Holding a button for two seconds in the main menu gives access to three more functions.
-
-* **Select** opens the configuration menu. Match the data and handshake polarity to each HP interface card. Different 12566A and 12566B revisions use POS TRUE or GND TRUE data, and their handshake polarity is configurable. The 12566C also supports configurable data polarity. The voltage setting applies to both reader and punch, so use either 5 V 12566 cards or +12 V 12597 cards together. A −12 V 12597 variant requires conversion to +12 V before use.
-* **Down** rewinds the selected reader file so the HP can read it again.
-* **Up** pauses emulation and exposes the SD card as a USB mass storage device. Transfers through the STM32F103 can be slow. A 32 MB partition has ample room for a collection of HP paper tapes.
-
-## BOM
+### BOM
 
 For all the surface mount components the BOM is among the production files in the kicad folder. Other than that the following hardware is needed to complete the emulator:
 
@@ -55,19 +117,19 @@ For all the surface mount components the BOM is among the production files in th
 * Green 5 mm LED
 * 4 pin header 2.54 mm for SWD and serial debugging port. 2 pcs.
 
-## Connecting it to the HP machine 
+#### Connecting it to the HP machine 
 
 The connector for the HP computer is a 48 pin 0.156 inch (3.96 mm) connector. EDAC and Sullins manufacture these.
 
 I used a 26 pin ribbon connector in the emulator end and splitted that one in two 13 conductor halves going to one each 48 pin connector.
 
-### Mods to supply 5V to the emulator
+#### Mods to supply 5V to the emulator
 
 A good idea is to modify the 12566 and 12597 boards to supply 5V to the emulator. There are schottky diodes on the supply line internally on the emulator to avoid backpowering things so it should be safe to connect the punch and reader to different computers and also safe to have a PC connected to the USB simultaneously.
 
 I modifed my 12566 boards to supply 5V on pin 20 since it is unused also on the 12597 boards this pin is unused.
 
-### Reader
+#### Reader
 |Pin on 26 pin connector | Designator on the 26 pin connector | Pin on 48 pin connector for the 12566 board |HP designator on 12566 board | Pin on the 48 pin connector for the 12597 board | HP designator on 12597 board |
 |----|-----|-----|----|----|----|
 | 14 | NC  | NA  | NA |    |    |
@@ -84,7 +146,7 @@ I modifed my 12566 boards to supply 5V on pin 20 since it is unused also on the 
 | 25 | GND  | 24 | Ground | 24 | Ground |
 | 26 | +5V  | 20 | | 20 |  |
 
-### Punch
+#### Punch
 
 Please note that the table below has been updated since I found errors in the table. If you built this cable already, please doublecheck the cable!
 
@@ -105,7 +167,7 @@ Please note that the table below has been updated since I found errors in the ta
 | 13 | PAPER_LOW | 6 | BIT 5 | 6 | Low Tape|
 
 
-## Firmware
+### Firmware
 
 The firmware is built using the Arduino framework. <strike>I have been using the Maple based core adapted by Roger Clark: [Arduino_STM32](https://github.com/rogerclarkmelbourne/arduino_stm32). Follow the instructins and install this in your Arduino Environment.
 In addition to that I have replaced the standard SDfat V2 library with a SDfat library that works with this core, [SDFat library by VictorPV](https://github.com/victorpv/SdFat), but still support long file names.
@@ -118,7 +180,7 @@ I now converted into using the standard core for STM32 on Arduino. The TinyUSB l
 
 The picture above indicate the config needed. STM32F103 Bluepill. Please adapt dependning on download method. In the binaries folder there is a new binary that can be used directly.
 
-### Building and programming with Docker and Make
+#### Building and programming with Docker and Make
 
 Install Docker and Make, then run:
 
@@ -169,7 +231,7 @@ for component selections, decoupling placement and the JTAG reset pull-up
 analysis. R64/R76 now use 2.2 kΩ pull-downs to hold those MOSFET gates low
 during reset.
 
-### Serial programming V2.0 and V2.1 boards
+#### Serial programming V2.0 and V2.1 boards
 
 The STM32 factory bootloader programs the board through USART1 on J2.
 Use a USB–UART adapter such as an FT232 configured for **3.3 V logic on
@@ -209,9 +271,9 @@ docker run --rm --platform linux/amd64 --device /dev/ttyUSB0 \
   stm32flash -w binaries/hp21xx_papertape_emulator.ino.v2.0.bin -v /dev/ttyUSB0
 ```
 
-## Software releases
+### Software releases
 
-### Data polarity correction
+#### Data polarity correction
 
 The matching V1.2 release for V1.x boards is maintained on branch
 `firmware/v1.2`, based on the `V1.1` tag. Main builds the V2.0 firmware for both V2.0 and V2.1 boards.
@@ -222,7 +284,7 @@ GND TRUE interfaces use `reader.dataActiveHigh=0` and
 Normal buffered SD writes and the original display are retained.
 
 
-### V2.0
+#### V2.0
 
 Firmware V2.0 supports both V2.0 and V2.1 boards. It includes active-low activity LED drive and displays `V2.0` in the
 menu header. The release binary is
@@ -232,7 +294,7 @@ The container build uses 58,768 bytes of flash and 10,496 bytes of static RAM;
 the release binary is 59,084 bytes. This release has been built successfully
 but has not yet been tested on the V2.0 board.
 
-### V1.1
+#### V1.1
 
 V1.1 adds a menu-header version indicator and fixes loading `device.use12V`
 from `/ptape.cfg`, so the saved voltage setting is restored after power cycling.
@@ -242,7 +304,7 @@ STM32 target via ST-Link V2, and all loaded sections passed readback verificatio
 Hardware testing confirmed the V1.1 menu indicator and that the 12 V selection
 is retained after a power cycle.
 
-## Enclosure
+### Enclosure
 
 I was thinking I should do an enclosure for this little thing, but my skills in FreeCAD wasn't very good. Later I started to use Codex quite a bit and found that it was actually able to do it. Half an hour with Codex and there were a couple of STL-files for an enclosure! A friend test printed them for me and they were a good fit. 
 
