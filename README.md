@@ -63,6 +63,50 @@ The following functions are available from the main menu:
 | Down | Middle | Move selection down | Rewind the selected reader tape |
 | Select | Bottom | Confirm selection | Enter the configuration menu |
 
+### Creating and using punch files
+
+There is no need to manually create an empty file on the SD card before using the paper tape punch.
+
+To create a new punch file:
+
+1. Select **Punch** in the main menu.
+2. Press Select to open the punch file selection menu.
+3. Select **+ New punch file** at the top of the list.
+4. The emulator automatically creates a new file, selects it as the active punch file and returns to the main menu.
+
+New punch files are created in the `/tapes/` directory and automatically assigned filenames such as:
+
+- `PUNCH000.BIN`
+- `PUNCH001.BIN`
+- `PUNCH002.BIN`
+- ...
+
+The emulator uses the first available sequence number between 000 and 999, ensuring that existing files are not overwritten.
+
+Alternatively, an existing file can be selected from the punch file menu. Any new data punched by the HP computer is then appended to the end of the existing file.
+
+The selected punch filename is saved in the configuration file and remembered across power cycles.
+
+Punch files can also be selected by the paper tape reader, making it possible to read back previously punched tapes without transferring or renaming any files.
+
+### Closing punch files
+
+For performance reasons, the emulator keeps the active punch file open and buffers data before writing it to the SD card.
+
+When another punch file is selected or a new punch file is created, the previously active punch file is automatically flushed and closed. Entering USB mass storage mode also flushes and closes the active punch file.
+
+**IMPORTANT:** If the emulator is powered off while a punch file is still open, some or all of the punched data may be lost, and the file may be incomplete or corrupted.
+
+Before powering off the emulator after punching a tape, always do one of the following:
+
+- Select another existing punch file.
+- Create a new punch file.
+- Enter USB mass storage mode.
+
+This ensures that all buffered data is written to the SD card and that the previous punch file is properly closed.
+
+To retrieve punched data on a modern computer, enter USB mass storage mode and copy the desired files from the `/tapes/` directory.
+
 ### Configuration
 
 Press and hold Select to enter the configuration menu. The data polarity and handshake signal polarity can be configured independently for the reader and punch.
