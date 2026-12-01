@@ -271,38 +271,62 @@ docker run --rm --platform linux/amd64 --device /dev/ttyUSB0 \
   stm32flash -w binaries/hp21xx_papertape_emulator.ino.v2.0.bin -v /dev/ttyUSB0
 ```
 
-### Software releases
+## Software releases
 
-#### Data polarity correction
+The emulator firmware is maintained in two versions to accommodate the differences between the V1.x and V2.x hardware. Both versions provide the same basic functionality, including paper tape reader and punch emulation, SD card storage, OLED menus and USB mass storage.
 
-The matching V1.2 release for V1.x boards is maintained on branch
-`firmware/v1.2`, based on the `V1.1` tag. Main builds the V2.0 firmware for both V2.0 and V2.1 boards.
+### Hardware and firmware compatibility
 
-Reader and punch data settings now match the configured logic sense. For
-GND TRUE interfaces use `reader.dataActiveHigh=0` and
-`punch.dataActiveHigh=0`. Active-high interfaces use `1` for each.
-Normal buffered SD writes and the original display are retained.
+| Hardware revision | Recommended firmware | SD card type | Activity LED |
+| --- | --- | --- | --- |
+| V1.0 / V1.1 | V1.2 | microSD | Active high |
+| V2.0 | V2.0 | Full-size SD | Active low |
+| V2.1 | V2.0 | Full-size SD | Active low |
 
+Note that the hardware and firmware version numbers do not necessarily match. There is no separate V2.1 firmware since the changes introduced with the V2.1 hardware do not require any software modifications.
 
-#### V2.0
+Precompiled firmware binaries are provided in the `binaries/` directory of the respective branches. The firmware can also be built from source using the Docker and Make build environment described above.
 
-Firmware V2.0 supports both V2.0 and V2.1 boards. It includes active-low activity LED drive and displays `V2.0` in the
-menu header. The release binary is
-[`hp21xx_papertape_emulator.ino.v2.0.bin`](binaries/hp21xx_papertape_emulator.ino.v2.0.bin).
-V2.0 hardware also requires the latest V2 enclosure in [`box/cad`](box/cad).
-The container build uses 58,768 bytes of flash and 10,496 bytes of static RAM;
-the release binary is 59,084 bytes. This release has been built successfully
-but has not yet been tested on the V2.0 board.
+### V2.0 – For V2.x hardware
 
-#### V1.1
+This is the recommended firmware for both V2.0 and V2.1 hardware.
 
-V1.1 adds a menu-header version indicator and fixes loading `device.use12V`
-from `/ptape.cfg`, so the saved voltage setting is restored after power cycling.
-The V1.1 container build uses 58,744 bytes of flash and 10,496 bytes of static
-RAM; the release binary is 59,060 bytes. It was programmed into the 64 KiB
-STM32 target via ST-Link V2, and all loaded sections passed readback verification.
-Hardware testing confirmed the V1.1 menu indicator and that the 12 V selection
-is retained after a power cycle.
+- Support for the active-low activity LED circuit used on V2.x boards.
+- Corrected reader and punch data polarity handling.
+- Displays `V2.0` in the menu header.
+- Includes the configuration persistence fix introduced in V1.1.
+- Reproducible firmware builds using Docker and Make.
+
+The source code is maintained on the [main branch](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/main).
+
+Precompiled firmware: [`hp21xx_papertape_emulator.ino.v2.0.bin`](binaries/hp21xx_papertape_emulator.ino.v2.0.bin).
+
+### V1.2 – For V1.x hardware
+
+This is the recommended firmware for owners of the original V1.x hardware.
+
+- Corrected reader and punch data polarity handling.
+- Retains the active-high activity LED drive required by V1.x boards.
+- Retains the original display layout and buffered SD card writes.
+- Includes all fixes introduced in V1.1.
+
+The source code and precompiled firmware are maintained separately on the [`firmware/v1.2` branch](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/firmware/v1.2).
+
+Users of V1.0 or V1.1 firmware are recommended to upgrade to V1.2.
+
+### V1.1 – Previous release for V1.x hardware
+
+This release introduced the following improvements:
+
+- Added a firmware version indicator to the menu header.
+- Fixed a problem where the selected interface voltage was not restored from the configuration file after a power cycle.
+- Introduced a reproducible container-based build environment.
+
+The firmware was programmed and verified on the original hardware, including verification that the 12 V interface setting is retained after a power cycle.
+
+The complete V1.1 revision, including firmware, PCB design and enclosure files, is preserved under the [V1.1 Git tag](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/V1.1).
+
+This release is superseded by V1.2.
 
 ### Enclosure
 
