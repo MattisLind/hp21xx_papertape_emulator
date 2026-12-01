@@ -39,23 +39,29 @@ The `ptape.cfg` file contains the interface configuration and the selected reade
 
 ### Operating the emulator
 
-The emulator is operated using three buttons: **Up**, **Down** and **Select**. The green LED indicates power, while the red LED indicates activity.
+The emulator is operated using three buttons, arranged vertically in the following order from top to bottom:
+
+- **Up** – Top button
+- **Down** – Middle button
+- **Select** – Bottom button
+
+The green LED indicates power, while the red LED indicates activity.
 
 The main menu displays the currently selected files for the paper tape reader and punch.
 
-Use the Up and Down buttons to select either the reader or the punch, then press Select to enter the file selection menu. Use Up and Down to browse the available files and press Select to confirm the selection.
+Use the Up and Down buttons to navigate through the menus and browse available files. Press Select to confirm a selection.
 
-When selecting a punch file, it is possible to either append data to an existing file or create a new file. New punch files are automatically assigned filenames such as `PUNCH000.BIN`, `PUNCH001.BIN`, and so on.
+Each button has two functions, depending on whether it is pressed briefly or held for approximately two seconds.
 
 ### Button functions
 
-Holding a button for approximately two seconds from the main menu provides access to additional functions.
+The following functions are available from the main menu:
 
-| Button | Short press | Long press (2 seconds) |
-|---|---|---|
-| Up | Move selection up | Enter USB mass storage mode |
-| Down | Move selection down | Rewind the selected reader tape |
-| Select | Confirm selection | Enter the configuration menu |
+| Button | Position | Short press | Long press (2 seconds) |
+| --- | --- | --- | --- |
+| Up | Top | Move selection up | Enter USB mass storage mode |
+| Down | Middle | Move selection down | Rewind the selected reader tape |
+| Select | Bottom | Confirm selection | Enter the configuration menu |
 
 ### Configuration
 
