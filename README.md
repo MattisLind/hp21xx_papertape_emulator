@@ -63,6 +63,25 @@ The following functions are available from the main menu:
 | Down | Middle | Move selection down | Rewind the selected reader tape |
 | Select | Bottom | Confirm selection | Enter the configuration menu |
 
+### Selecting and reading paper tape files
+
+Paper tape images to be read by the HP computer must be placed in the `/tapes/` directory on the SD card.
+
+To select a reader file:
+
+1. Select **Reader** in the main menu using the Up and Down buttons.
+2. Press Select to open the reader file selection menu.
+3. Use the Up and Down buttons to browse the available files.
+4. Press Select to open the desired file and return to the main menu.
+
+The selected file is opened and positioned at the beginning, ready to be read by the HP computer. Reading takes place automatically in response to requests from the HP paper tape reader interface.
+
+The current reader filename is displayed in the main menu. The selected filename is also saved in the configuration file and remembered across power cycles.
+
+To read the same paper tape again, press and hold the Down button for approximately two seconds while in the main menu. This rewinds the reader file to the beginning without having to select it again.
+
+Previously punched files can also be selected as reader files, allowing punched data to be read back directly by the HP computer.
+
 ### Creating and using punch files
 
 There is no need to manually create an empty file on the SD card before using the paper tape punch.
