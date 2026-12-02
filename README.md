@@ -32,11 +32,11 @@ Select a reader file on the OLED display to supply tape bytes to the HP, or sele
 
 - Eight-bit paper tape reader and punch emulation through separate reader and punch cable connections.
 - Independently configurable reader/punch data, command and flag polarity; a shared 5 V or +12 V interface signal level.
-- SD card storage with FAT12, FAT16 and FAT32 support and long filenames, within the [menu limits](#files-and-directory-structure).
-- A 1.3-inch SH1106 I²C OLED display with 128 × 64 pixels, three-button menus, and power and activity LEDs.
-- Automatic numbered punch file creation, appending to existing files and electronic reader rewind.
+- SD card storage with FAT12, FAT16 and FAT32 support and long filenames,.
+- A 1.3-inch OLED display with 128 × 64 pixels, three-button menus, and power and activity LEDs.
+- Automatic punch file creation, appending to existing files and rewind of reader files on button press.
 - Configuration and selected filenames saved on the SD card; USB mass storage mode for transferring files.
-- Power from USB-C or an optional 5 V supply through the HP cable.
+- Power from USB-C or an optional 5 V supply through the cable to the HP minicomputer host.
 - Hardware design and firmware source in the repository, a 3D-printable enclosure, and a Docker/Make firmware build environment.
 
 ## Hardware and firmware compatibility
@@ -60,11 +60,11 @@ Hardware revision numbers identify the PCB design. Firmware version numbers iden
 For an assembled emulator with the [correct firmware](#hardware-and-firmware-compatibility):
 
 1. Prepare an SD card with a small FAT partition (about 32 MB is recommended), create `/tapes/` and copy your paper tape images there. See [SD card preparation](#preparing-the-sd-card).
-2. With power off, insert the card. Before attaching the HP cable, power the emulator from USB-C, hold **Select** for two seconds and set **SIGNAL LEVEL** to **+5V** or **+12V** for your interface cards. Select **EXIT**, then disconnect power.
-3. Check the [reader and punch wiring](#connecting-the-emulator-to-the-hp-computer), then connect the emulator to the powered-off HP. Power on the equipment; the emulator can use USB-C power or the optional 5 V HP cable supply.
-4. Hold **Select** to configure reader/punch data, command and flag polarity to match the cards. Select **EXIT**. Stop HP I/O while changing settings.
+2. With power off, insert the card. Before attaching the cable to the HP 21xx, power the emulator from USB-C, hold **Select** for two seconds and set **SIGNAL LEVEL** to **+5V** or **+12V** for your interface cards. Select **EXIT**, then disconnect power.
+3. Check the [reader and punch wiring](#connecting-the-emulator-to-the-hp-computer), then connect the emulator to the powered-off HP 21xx. Power on the equipment; the emulator can use USB-C power or the optional 5 V HP cable supply.
+4. Hold **Select** to configure reader/punch data, command and flag polarity to match the cards. Select **EXIT**. 
 5. Highlight **Reader**, press **Select**, browse with **Up/Down**, then press **Select** to open the file.
-6. Run the appropriate loader or reader software on the HP, using the select code of its reader interface. An HP absolute binary loader requires an already formatted absolute binary tape image.
+6. Run the appropriate loader or reader software on the HP 21xx, using the select code of its reader interface. An HP absolute binary loader requires an absolute binary tape image.
 
 **Check voltage before connecting:** the signal-level setting is shared by reader and punch. Do not mix 5 V and +12 V interfaces, or connect a negative-voltage interface directly. Polarity settings must match the HP cards; changing logic polarity cannot convert a −12 V interface. See [using the emulator](#using-the-emulator) for detailed operation.
 
@@ -95,7 +95,7 @@ The directory structure of the SD card could look like this:
 
 The menu lists the first **32 regular files** encountered in `/tapes/`, in directory order rather than sorted order. This is a menu limit, not a limit on the number of files the card can store. Subdirectories are not browsed. All regular files are included, without an extension filter, so hidden files copied by a modern computer can also take up menu entries.
 
-Filename buffers hold **63 bytes plus a terminator**. Use names no longer than 63 bytes; UTF-8 characters may occupy more than one byte. Longer names are truncated by the scan and may not open correctly. Short, descriptive names are easiest to read on the display.
+Use names no longer than 63 ASCII bytes. Please note that UTF-8 characters may occupy more than one byte. Longer names are truncated by the scan and may not open correctly. Short, descriptive names are easiest to read on the display.
 
 The `ptape.cfg` file contains the interface configuration and the selected reader and punch filenames. There is no need to manually create or copy this file to a newly formatted SD card. The emulator starts with default settings and automatically creates or updates the configuration file whenever settings are saved.
 
@@ -109,7 +109,9 @@ With the ribbon connector at the top, the three buttons run from **Up** at the t
 
 The main menu displays the selected reader and punch filenames. Use short **Up/Down** presses to highlight Reader or Punch, then **Select** to open its file menu.
 
-A short press is registered when the button is released; a long press is registered after approximately two seconds. Stop HP I/O before changing files, rewinding or configuring the emulator: ordinary menus do not pause emulation.
+If a key is pressed down and kept down for more than 2 seconds it is detected as a long press and gives a different UI interaction than a key that is pressed for less than 2 seconds. It is referred to as **Long press** and **Short press** respectively.
+
+Menu interaction may interfere with any ongoing IO activity towards the HP 21xx host. Do changes in the menu when the paper tape emulator is idle.
 
 The following functions are available from the main menu:
 
@@ -170,9 +172,9 @@ The selected punch filename is saved in the configuration file and remembered ac
 
 ### Closing punch files
 
-The firmware calls SdFat's `write()` for each received byte and keeps the file open. SdFat buffers writes; there is no per-byte `flush()` and no automatic close when the HP program stops. Saving configuration alone does not close the punch file. The firmware does not report failed data writes on the display.
+Data punched is not flushed to the SD card for each write. To make sure that buffered data is actually written to the SD card please select another punch file. This will cause the current buffered data to be flushed out to the file on the SD card.
 
-There is no close-only menu command. Selecting another existing punch file or creating a new one closes the previous file, committing its buffered data and file metadata through SdFat. The replacement punch file is then open for appending. Entering USB mass storage mode closes both files and synchronises the card before handing it to the computer.
+Entering USB mass storage mode closes both files and synchronises the card before handing it to the computer.
 
 **Close the output before removing power.** If the emulator is powered off while a punch file is still open, some or all of the punched data may be lost, and the file may be incomplete or corrupted.
 
@@ -209,14 +211,14 @@ The owner-supplied [example `ptape.cfg`](ptape.cfg) selects **12 V** signalling,
 
 ### Rewinding a paper tape
 
-From the main menu, hold **Down** for two seconds. The emulator displays `Rewinding file` and reopens the selected reader file at byte zero. This does not close the punch file. Stop HP I/O first; emulation is not serviced during the two-second confirmation message.
+From the main menu, hold **Down** for two seconds. The emulator displays `Rewinding file` and reopens the selected reader file at byte zero. This does not close the punch file. Stop HP 21xx I/O activity first; emulation is not serviced during the two-second confirmation message.
 
 ### USB mass storage mode
 
 The contents of the SD card can be accessed directly from a modern computer without removing the card from the emulator.
 
 1. Connect the emulator to the computer using a USB data cable.
-2. Stop HP reader/punch activity, return to the main menu and hold **Up** for two seconds. A recognised SD card and USB power from the computer are required.
+2. Stop HP 21xx host reader/punch activity, return to the main menu and hold **Up** for two seconds. A recognised SD card and USB power from the computer are required.
 3. The SD card appears as a removable USB storage device.
 4. Copy paper tape images to or from the `tapes` directory.
 5. Safely eject or unmount the USB storage device on the computer.
@@ -264,9 +266,15 @@ HP connectors use both numbered and lettered contacts; `AA` is a contact label, 
 
 The emulator can be powered from USB-C without modifying an HP card. Alternatively, an HP card can supply **5 V** through the cable. I modified my 12566 cards to put 5 V on the otherwise unused HP contact **20**; the original cable design also uses contact 20 on the 12597. Confirm that this contact is unused on your exact card and cable before making the modification. This is an optional modification, not a standard power output guaranteed on every HP card.
 
-The punch cable carries that supply to emulator pin **1**, and the reader cable to pin **26**. Leave these power connections unconnected when using an unmodified card and USB power. Connect signal grounds as shown. **The cable power supply is always 5 V, including when 12 V signalling is selected**; the emulator generates its higher signal voltage internally.
+Below is an example of how +5V power can be connected on a HP 12597 board. Your card might be different. Please verify that you actually do this patch correctly. Doing it in the wrong way may damage your HP 21xx computer and/or the paper tape emulator. 
 
-Schottky diodes D3 (USB), D4 (punch supply) and D6 (reader supply) feed the common emulator supply while limiting backfeeding between supply inputs. They do **not** provide galvanic isolation: USB, reader and punch grounds are connected together. The original intent was to allow USB and HP power together, and potentially reader/punch connections to separate computers; the diodes alone do not establish that arbitrary combinations of equipment or ground potentials are safe.
+![Power from 12597 board](HP12597_Power_Patch.JPG)
+
+The punch cable carries that supply to emulator pin **1**, and the reader cable to pin **26**.  Connect signal grounds as shown. **The cable power supply is always 5 V, including when 12 V signalling is selected**; the emulator generates its higher signal voltage internally.
+
+Schottky diodes feed the common emulator supply while limiting backfeeding between supply inputs. They do **not** provide galvanic isolation: USB, reader and punch grounds are connected together. The original intent was to allow USB and HP power together, and potentially reader/punch connections to separate computers; the diodes alone do not establish that arbitrary combinations of equipment or ground potentials are safe.
+
+
 
 ### Reader cable pinout
 
@@ -611,7 +619,7 @@ Stop HP I/O before changing cables, file selections or configuration. Disconnect
 | Reader data is wrong or inverted | Check `RDR DATA ACTIVE`, the eight data wires and the card's actual logic sense. Use V1.2 on V1.x or the corrected V2.0 on V2.x. Confirm that the file already contains the required tape format. |
 | Punched data is wrong or inverted | Check `PUN DATA ACTIVE`, the eight punch input wires, shared signal voltage and the card configuration. Use the corrected firmware and the [all-byte punch test](#hp-punch-test-at-select-code-13). |
 | Reader supplies repeated `377` (octal) | The file has reached EOF; this firmware returns `0xFF` on further requests. Rewind or select the intended reader file. |
-| HP waits indefinitely for reader/punch completion | Confirm that the relevant file opened on a recognised card, USB mode is off, the HP program uses the correct select code, and command/flag wiring and polarity match the card. A displayed filename alone does not confirm a successful open. |
+| HP 21xx waits indefinitely for reader/punch completion | Confirm that the relevant file opened on a recognised card, USB mode is off, the HP 21xx program uses the correct select code, and command/flag wiring and polarity match the card. A displayed filename alone does not confirm a successful open. |
 | PAPER_LOW does not indicate missing media | The firmware holds its intended paper-available state; it does not report SD presence, free space or file-open status. Check those separately. |
 | Missing punched data after power-off | Writes are buffered. Stop the HP program and [close the punch file](#closing-punch-files) by switching/creating a punch file or entering USB mode before removing power. |
 | Unexpected old data in a punch file | Existing files are appended to, including after a power cycle. Choose **+ New punch file** for a fresh capture. |
@@ -635,7 +643,7 @@ It requires Python 3 and a C++11 compiler; `CXX` can select another compiler. It
 
 ### HP punch test at select code 13
 
-The owner-supplied [HP punch test tape](hp21xx-punch-test.abs) is an absolute binary paper tape image. It loads **12 words at octal `02000`**, starts at `02000`, and sends all **256 byte values from octal `000` through `377`** to the punch interface at **select code `13` (octal)**. It waits for the completion flag after each byte, clears the interface control when finished and halts with A = `000400` and P = `02013`.
+The supplied [HP punch test tape](hp21xx-punch-test.abs) is an absolute binary paper tape image. It loads **12 words at octal `02000`**, starts at `02000`, and sends all **256 byte values from octal `000` through `377`** to the punch interface at **select code `13` (octal)**. It waits for the completion flag after each byte, clears the interface control when finished and halts with A = `000400` and P = `02013`.
 
 The tape's record checksum (`105010` octal) and instructions have been checked. Running the extracted record in the local HP simulator produced exactly `00 01 02 … FD FE FF` in hexadecimal. This is a simulator verification of the supplied test program, not a physical emulator test result.
 
@@ -655,7 +663,7 @@ The test tape and [sample configuration](ptape.cfg) are currently **untracked ow
 
 ### Practical hardware checks
 
-Use firmware matching the PCB revision and a known-good cable. Keep the HP stopped while selecting files, and use USB mode only after stopping HP I/O.
+Use firmware matching the PCB revision and a known-good cable. 
 
 | Check | Procedure and expected result |
 | --- | --- |
@@ -700,10 +708,6 @@ This video shows the emulator loading a chess program into my HP 2100S:
 <a href="https://www.youtube.com/shorts/xUi1qgBoRDE"><img src="Running%20Chess%20on%20HP%202100S.png" alt="Watch the earlier emulator loading chess on the HP 2100S" width="300"></a>
 
 *Chess demonstration using the earlier microSD emulator.*
-
-I was thinking about making an enclosure for this little thing, but my FreeCAD skills weren't very good. Later I started to use Codex quite a bit and found that it was actually able to do it. Half an hour with Codex and there were a couple of STL files for an enclosure! A friend test-printed them for me and they were a good fit.
-
-Earlier firmware used [Roger Clark's Maple-based STM32 Arduino core](https://github.com/rogerclarkmelbourne/arduino_stm32) and [VictorPV's SdFat adaptation](https://github.com/victorpv/SdFat), which provided long filename support. The current build uses the official STM32 Arduino core, U8g2, SdFat, Adafruit TinyUSB and the separate TinyUSB STM32 port listed in [build dependencies](#build-environment-and-dependencies). Thanks to those projects and to my friend who test-printed the first enclosure.
 
 ## License
 
