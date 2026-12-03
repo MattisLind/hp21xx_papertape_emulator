@@ -1,4 +1,4 @@
-# HP 21XX Paper Tape Emulator
+# HP 21xx Paper Tape Emulator
 
 ## Contents
 
@@ -7,7 +7,7 @@
 - [Hardware and firmware compatibility](#hardware-and-firmware-compatibility)
 - [Quick start](#quick-start)
 - [Using the emulator](#using-the-emulator)
-- [Connecting the emulator to the HP computer](#connecting-the-emulator-to-the-hp-computer)
+- [Connecting the emulator to the HP 21xx](#connecting-the-emulator-to-the-hp-21xx)
 - [Hardware and assembly](#hardware-and-assembly)
 - [Enclosure](#enclosure)
 - [Firmware building and programming](#firmware-building-and-programming)
@@ -24,19 +24,20 @@
 
 *The V2 emulator in its enclosure, displaying the main operating screen.*
 
-This standalone emulator replaces a physical eight-channel paper tape reader and punch with files on an SD card. It connects to an HP 21xx computer through a 5 V HP 12566 microcircuit interface or positive-voltage (+12 V) HP 12597 reader/punch interfaces. Compatibility depends on the interface card and its configuration; see [supported HP interfaces](#supported-hp-interfaces) before connecting it.
+This standalone emulator replaces a physical eight-channel paper tape reader and punch for the HP 21xx series of minicomputers made by Hewlett-Packard. It stores tape images on an SD card and connects through a 5 V HP 12566 microcircuit interface or positive-voltage (+12 V) HP 12597 reader/punch interfaces. Compatibility depends on the interface card and its configuration; see [supported HP interfaces](#supported-hp-interfaces) before connecting it.
 
-Select a reader file on the OLED display to supply tape bytes to the HP, or select a punch file to capture bytes sent by the HP. Both use the SD card's `/tapes/` directory. Three buttons control file selection, rewinding and configuration. A modern computer is only needed to prepare or copy files; it does not need to remain connected while the emulator operates. USB-C provides power and, when selected, USB mass storage access to the SD card.
+Select a reader file on the OLED display to supply tape bytes to the HP 21xx, or select a punch file to capture bytes sent by the minicomputer. Both use the SD card's `/tapes/` directory. Three buttons control file selection, rewinding and configuration. A modern computer is only needed to prepare or copy files; it does not need to remain connected while the emulator operates. USB-C provides power and, when selected, USB mass storage access to the SD card.
 
 ## Features
 
 - Eight-bit paper tape reader and punch emulation through separate reader and punch cable connections.
 - Independently configurable reader/punch data, command and flag polarity; a shared 5 V or +12 V interface signal level.
-- SD card storage with FAT12, FAT16 and FAT32 support and long filenames,.
+- SD card storage with FAT12, FAT16 and FAT32 support and long filenames.
 - A 1.3-inch OLED display with 128 × 64 pixels, three-button menus, and power and activity LEDs.
-- Automatic punch file creation, appending to existing files and rewind of reader files on button press.
+- Independent reader/punch file selection, automatic punch file creation, appending to existing files and reader rewind on button press.
+- `PAPER_LOW` status for an absent or unreadable SD card.
 - Configuration and selected filenames saved on the SD card; USB mass storage mode for transferring files.
-- Power from USB-C or an optional 5 V supply through the cable to the HP minicomputer host.
+- Power from USB-C or an optional 5 V supply through the cable from an HP 21xx interface card.
 - Hardware design and firmware source in the repository, a 3D-printable enclosure, and a Docker/Make firmware build environment.
 
 ## Hardware and firmware compatibility
@@ -45,15 +46,15 @@ Select a reader file on the OLED display to supply tape bytes to the HP, or sele
 
 | Hardware revision | Recommended firmware | SD card socket | Enclosure | OLED module requirements | Main differences |
 | --- | --- | --- | --- | --- | --- |
-| V1.0 / V1.1 | [V1.2 binary](binaries/hp21xx_papertape_emulator.ino.v1.2.bin), source on local branch `firmware/v1.2` (see [publication status](#source-and-release-publication-status)) | Hirose DM3AT microSD | [Earlier enclosure snapshot](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/box/cad) | SH1106 I²C; pin 1 GND, pin 2 +3.3 V | Active-high activity LED; four OLED mounting holes. Archived [V1.1 hardware](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/kicad/hp21xx_papertape_emulator). |
-| V2.0 | [V2.0 binary](binaries/hp21xx_papertape_emulator.ino.v2.0.bin), source on [main](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/main) | SHOU HAN SD-CARD-11P, full-size SD | [V2 enclosure](box/cad/README.md) | SH1106 I²C; pin 1 GND, pin 2 +3.3 V | Active-low activity LED; reset button; three OLED mounting holes. Original [hardware snapshot at V2.0](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/622b9d3dc1f30c3f11f17505c004752d530c8a08/kicad/hp21xx_papertape_emulator). |
-| V2.1 | Same V2.0 firmware as above | Same full-size SD socket | Same V2 enclosure | SH1106 I²C; either power-pin order, selected with JP2/JP3 | Adds OLED polarity jumpers; see the [current hardware files](kicad/hp21xx_papertape_emulator). |
+| V1.0 / V1.1 | [V1.3 binary](binaries/hp21xx_papertape_emulator.ino.v1.3.bin), shared source with `BOARD_REV=1` | Hirose DM3AT microSD | [Earlier enclosure snapshot](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/box/cad) | SH1106 I²C; pin 1 GND, pin 2 +3.3 V | Active-high activity LED; four OLED mounting holes. Archived [V1.1 hardware](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/kicad/hp21xx_papertape_emulator). |
+| V2.0 | [V2.2 binary](binaries/hp21xx_papertape_emulator.ino.v2.2.bin), shared source with `BOARD_REV=2` (default) | SHOU HAN SD-CARD-11P, full-size SD | [V2 enclosure](box/cad/README.md) | SH1106 I²C; pin 1 GND, pin 2 +3.3 V | Active-low activity LED; reset button; three OLED mounting holes. Original [hardware snapshot at V2.0](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/622b9d3dc1f30c3f11f17505c004752d530c8a08/kicad/hp21xx_papertape_emulator). |
+| V2.1 | Same V2.2 firmware as above | Same full-size SD socket | Same V2 enclosure | SH1106 I²C; either power-pin order, selected with JP2/JP3 | Adds OLED polarity jumpers; see the [current hardware files](kicad/hp21xx_papertape_emulator). |
 
 All rows require a mechanically suitable display; see [OLED compatibility](#oled-compatibility). The jumpers change the OLED power connections only.
 
-Hardware revision numbers identify the PCB design. Firmware version numbers identify the program running on the STM32; they need not match. There is no separate V2.1 firmware. V1.2 retains the active-high LED drive for V1.x boards and includes the corrected data polarity handling. Earlier V1.00 and V1.1 firmware is superseded by V1.2.
+Hardware revision numbers identify the PCB design. Firmware version numbers identify the program running on the STM32; they need not match. The current firmware is **V2.2 for V2.0/V2.1 boards** and **V1.3 for V1.x boards**, with the appropriate activity LED polarity for each. Both versions provide USB-mode button protection, independent reader/punch file selection and SD-media status on `PAPER_LOW`, and include the earlier data-polarity and configuration-persistence fixes.
 
-**The `V2.0` Git tag is a hardware manufacturing snapshot, not the current corrected V2.0 firmware release.** Use the binary linked above or build the current main branch. See [firmware releases](#firmware-releases) for source snapshots and older versions, and [manufacturing files](#pcb-and-manufacturing-files) for revision-specific production files.
+**The `V2.0` Git tag is a hardware manufacturing snapshot and predates the current firmware fixes.** Use the binary linked above or build the current source with the appropriate `BOARD_REV`. See [firmware releases](#firmware-releases) for source snapshots and older versions, and [manufacturing files](#pcb-and-manufacturing-files) for revision-specific production files.
 
 ## Quick start
 
@@ -61,12 +62,12 @@ For an assembled emulator with the [correct firmware](#hardware-and-firmware-com
 
 1. Prepare an SD card with a small FAT partition (about 32 MB is recommended), create `/tapes/` and copy your paper tape images there. See [SD card preparation](#preparing-the-sd-card).
 2. With power off, insert the card. Before attaching the cable to the HP 21xx, power the emulator from USB-C, hold **Select** for two seconds and set **SIGNAL LEVEL** to **+5V** or **+12V** for your interface cards. Select **EXIT**, then disconnect power.
-3. Check the [reader and punch wiring](#connecting-the-emulator-to-the-hp-computer), then connect the emulator to the powered-off HP 21xx. Power on the equipment; the emulator can use USB-C power or the optional 5 V HP cable supply.
-4. Hold **Select** to configure reader/punch data, command and flag polarity to match the cards. Select **EXIT**. 
+3. Check the [reader and punch wiring](#connecting-the-emulator-to-the-hp-21xx), then connect the emulator to the powered-off HP 21xx. Power on the equipment; the emulator can use USB-C power or the optional 5 V supply from an interface card.
+4. Hold **Select** to configure reader/punch data, command and flag polarity to match the cards. Select **EXIT**.
 5. Highlight **Reader**, press **Select**, browse with **Up/Down**, then press **Select** to open the file.
-6. Run the appropriate loader or reader software on the HP 21xx, using the select code of its reader interface. An HP absolute binary loader requires an absolute binary tape image.
+6. Run the appropriate loader or reader software on the HP 21xx, using the select code of its reader interface. The HP 21xx absolute binary loader requires an absolute binary tape image.
 
-**Check voltage before connecting:** the signal-level setting is shared by reader and punch. Do not mix 5 V and +12 V interfaces, or connect a negative-voltage interface directly. Polarity settings must match the HP cards; changing logic polarity cannot convert a −12 V interface. See [using the emulator](#using-the-emulator) for detailed operation.
+**Check voltage before connecting:** the signal-level setting is shared by reader and punch. Do not mix 5 V and +12 V interfaces, or connect a negative-voltage interface directly. Polarity settings must match the interface cards; changing logic polarity cannot convert a −12 V interface. See [using the emulator](#using-the-emulator) for detailed operation.
 
 ## Using the emulator
 
@@ -76,7 +77,7 @@ The emulator supports FAT12, FAT16 and FAT32 filesystems, including long filenam
 
 It is recommended to create a single partition of approximately **32 MB**, preferably formatted as FAT16, using an MBR partition table. The physical SD card can be much larger, with the remaining space left unallocated.
 
-Accessing large partitions, particularly when using the emulator in USB mass storage mode, can be very slow. A 32 MB partition provides plenty of storage for a large collection of HP paper tape images.
+Accessing large partitions, particularly when using the emulator in USB mass storage mode, can be very slow. A 32 MB partition provides plenty of storage for a large collection of HP 21xx paper tape images.
 
 ### Files and directory structure
 
@@ -95,7 +96,7 @@ The directory structure of the SD card could look like this:
 
 The menu lists the first **32 regular files** encountered in `/tapes/`, in directory order rather than sorted order. This is a menu limit, not a limit on the number of files the card can store. Subdirectories are not browsed. All regular files are included, without an extension filter, so hidden files copied by a modern computer can also take up menu entries.
 
-Use names no longer than 63 ASCII bytes. Please note that UTF-8 characters may occupy more than one byte. Longer names are truncated by the scan and may not open correctly. Short, descriptive names are easiest to read on the display.
+Keep filenames within **63 bytes**; UTF-8 characters may occupy more than one byte. Longer names may not open correctly. Short, descriptive ASCII names are easiest to read on the display.
 
 The `ptape.cfg` file contains the interface configuration and the selected reader and punch filenames. There is no need to manually create or copy this file to a newly formatted SD card. The emulator starts with default settings and automatically creates or updates the configuration file whenever settings are saved.
 
@@ -109,9 +110,9 @@ With the ribbon connector at the top, the three buttons run from **Up** at the t
 
 The main menu displays the selected reader and punch filenames. Use short **Up/Down** presses to highlight Reader or Punch, then **Select** to open its file menu.
 
-If a key is pressed down and kept down for more than 2 seconds it is detected as a long press and gives a different UI interaction than a key that is pressed for less than 2 seconds. It is referred to as **Long press** and **Short press** respectively.
+Hold a button for two seconds to trigger a **long press**. Releasing it sooner counts as a **short press**.
 
-Menu interaction may interfere with any ongoing IO activity towards the HP 21xx host. Do changes in the menu when the paper tape emulator is idle.
+Stop reader/punch I/O on the HP 21xx before changing files or configuration, since menu actions can delay emulation.
 
 The following functions are available from the main menu:
 
@@ -121,9 +122,9 @@ The following functions are available from the main menu:
 | Down | Middle | Switch between Reader and Punch | Rewind the selected reader tape |
 | Select | Bottom | Open the highlighted section's file menu | Enter the configuration menu |
 
-In file menus, short **Up/Down** presses move through the list and stop at either end; short **Select** opens the highlighted file (or creates a new punch file). The selected filename is underlined. In configuration, short **Up/Down** presses wrap through the options, and short **Select** changes an option or selects **EXIT**. In USB mass storage mode, safely eject on the computer, then use a **short Select** press to return.
+In file menus, short **Up/Down** presses move through the list and stop at either end; short **Select** opens the highlighted file (or creates a new punch file). The selected filename is underlined. In configuration, short **Up/Down** presses wrap through the options, and short **Select** changes an option or selects **EXIT**.
 
-Use the long-press shortcuts from the main menu. **While USB mass storage mode is active, avoid long presses on all three buttons:** the firmware handles those shortcuts before checking the USB mode, so they can enter menus or access files while the computer owns the SD card.
+Use the long-press shortcuts from the main menu. In USB mass storage mode, all long presses and short Up/Down presses are ignored. Only a short Select press exits the mode; safely eject on the modern computer first.
 
 ### Reader operation
 
@@ -134,7 +135,7 @@ To select a reader file:
 3. Use the Up and Down buttons to browse the available files.
 4. Press Select to open the desired file and return to the main menu.
 
-The selected file is opened and positioned at the beginning, ready to be read by the HP computer. Reading takes place automatically in response to requests from the HP paper tape reader interface.
+The selected file is opened and positioned at the beginning, ready to be read by the HP 21xx. Reading takes place automatically in response to requests from its reader interface card.
 
 The current reader filename is displayed in the main menu and saved in `/ptape.cfg`. It is reopened from the beginning after a power cycle; **the reader position is not saved**.
 
@@ -142,7 +143,7 @@ At end of file, the firmware continues to acknowledge reader requests and return
 
 To read the same tape again, use the [rewind shortcut](#rewinding-a-paper-tape).
 
-Selecting either a reader file or a punch file closes and reopens **both** selected files. This also restarts the reader from byte zero, even when only the punch selection changed. Returning from USB mass storage mode does the same.
+Reader and punch file selections are independent. Selecting a reader file starts that file at byte zero without closing the punch file. Selecting or creating a punch file closes the previous punch file and preserves the reader position. Returning from USB mass storage mode reopens both files and restarts the reader from byte zero.
 
 Previously punched files can be selected as reader files. Stop punching and close the output first, as described below, so the reader sees the saved data.
 
@@ -166,19 +167,21 @@ New punch files are created in the `/tapes/` directory and automatically assigne
 
 The emulator uses the first unused sequence number between 000 and 999, leaving existing files intact. Creation fails if all 1,000 names are in use or the card cannot create a file; the menu returns to the main screen without a dedicated error message. Keep the 32-entry file-menu limit in mind when accumulating output files.
 
-Alternatively, an existing file can be selected from the punch file menu. Any new data punched by the HP computer is then appended to the end of the existing file.
+Alternatively, an existing file can be selected from the punch file menu. New data sent by the HP 21xx is appended to the end of that file.
 
 The selected punch filename is saved in the configuration file and remembered across power cycles.
 
+Punch acknowledgements follow the command/flag handshake and do not confirm that a byte was saved successfully. The separate `PAPER_LOW` signal reports missing or unreadable SD media; see the [punch cable signals](#punch-cable-pinout).
+
 ### Closing punch files
 
-Data punched is not flushed to the SD card for each write. To make sure that buffered data is actually written to the SD card please select another punch file. This will cause the current buffered data to be flushed out to the file on the SD card.
+Punch data is buffered. Selecting or creating a punch file closes and flushes the previous output while preserving the reader position. Selecting a reader file leaves the punch file open; use a punch-file change or USB mass storage mode to ensure its data is flushed.
 
 Entering USB mass storage mode closes both files and synchronises the card before handing it to the computer.
 
 **Close the output before removing power.** If the emulator is powered off while a punch file is still open, some or all of the punched data may be lost, and the file may be incomplete or corrupted.
 
-Before powering off after punching, first stop the HP punch program, then do one of the following:
+Before powering off after punching, first stop the punch program on the HP 21xx, then do one of the following:
 
 - Select another existing punch file.
 - Create a new punch file.
@@ -194,20 +197,20 @@ From the main menu, hold **Select** for two seconds. Short **Up/Down** presses s
 
 | Display label | Settings | Purpose | Default without `/ptape.cfg` |
 | --- | --- | --- | --- |
-| `RDR CMD ACTIVE` | HIGH / LOW | Active level of the HP's read command | LOW |
+| `RDR CMD ACTIVE` | HIGH / LOW | Active level of the read command from the HP 21xx reader interface | LOW |
 | `RDR FLAG ACTIVE` | HIGH / LOW | Active level of the reader acknowledgement (flag) pulse | LOW |
 | `RDR DATA ACTIVE` | HIGH / LOW | Reader data logic sense | HIGH |
-| `PUN CMD ACTIVE` | HIGH / LOW | Active level of the HP's punch command | LOW |
+| `PUN CMD ACTIVE` | HIGH / LOW | Active level of the punch command from the HP 21xx punch interface | LOW |
 | `PUN FLAG ACTIVE` | HIGH / LOW | Active level of the punch acknowledgement (flag) pulse | LOW |
 | `PUN DATA ACTIVE` | HIGH / LOW | Punch data logic sense; also used for PAPER_LOW polarity | HIGH |
 | `SIGNAL LEVEL` | +5V / +12V | Shared interface signal level for both ports | +5V |
 | `EXIT` | — | Return to the main menu | — |
 
-Data polarity determines which electrical level represents a data bit of 1. Command and flag polarity determine the active levels of the handshake. In firmware V1.2 and the corrected V2.0, use **LOW** data polarity for GND TRUE interfaces and **HIGH** for POS TRUE interfaces. Match command and flag settings separately to the HP card's jumpers; see [supported HP interfaces](#supported-hp-interfaces).
+Data polarity determines which electrical level represents a data bit of 1. Command and flag polarity determine the active levels of the handshake. In firmware V1.3 and V2.2, use **LOW** data polarity for GND TRUE interfaces and **HIGH** for POS TRUE interfaces. Match command and flag settings separately to the interface card's jumpers; see [supported HP interfaces](#supported-hp-interfaces).
 
-Settings are saved to `/ptape.cfg` on each change and when selecting EXIT. File selections also save this file. It is read at startup and when a card is inserted, restoring the signal level, polarities and selected filenames. No manual configuration file is required.
+Settings are saved to `/ptape.cfg` on each change and when selecting EXIT. File selections also save this file. Configuration is loaded at startup and when a readable card is inserted. Insert the intended card before powering on so its interface voltage and polarity settings are applied at startup. No manual configuration file is required.
 
-The owner-supplied [example `ptape.cfg`](ptape.cfg) selects **12 V** signalling, LOW reader/punch data, LOW command levels, LOW reader flag and HIGH punch flag. It selects `hp21xx-punch-test.abs` and `PUNCH008.BIN`; these are examples, not required filenames or universal card settings. Check your interfaces before reusing it. The sample is currently supplied as an untracked file in this checkout.
+The supplied [example `ptape.cfg`](ptape.cfg) selects **12 V** signalling, LOW reader/punch data, LOW command levels, LOW reader flag and HIGH punch flag. It selects `hp21xx-punch-test.abs` and `PUNCH008.BIN`; these are examples, not required filenames or universal card settings. Check your interface cards before reusing it.
 
 ### Rewinding a paper tape
 
@@ -218,13 +221,13 @@ From the main menu, hold **Down** for two seconds. The emulator displays `Rewind
 The contents of the SD card can be accessed directly from a modern computer without removing the card from the emulator.
 
 1. Connect the emulator to the computer using a USB data cable.
-2. Stop HP 21xx host reader/punch activity, return to the main menu and hold **Up** for two seconds. A recognised SD card and USB power from the computer are required.
+2. Stop reader/punch activity on the HP 21xx, return to the main menu and hold **Up** for two seconds. An SD card with a readable FAT filesystem and USB power from the modern computer are required.
 3. The SD card appears as a removable USB storage device.
 4. Copy paper tape images to or from the `tapes` directory.
 5. Safely eject or unmount the USB storage device on the computer.
-6. Briefly press **Select** on the emulator to exit USB mass storage mode and resume normal operation. Avoid long presses while in this mode.
+6. Briefly press **Select** on the emulator to exit USB mass storage mode and resume normal operation. Other button presses are ignored.
 
-Entry closes the reader and punch files and synchronises pending card writes. Paper tape emulation is suspended while the computer owns the SD card. After ejecting and exiting, the firmware remounts the filesystem, refreshes the menus and reopens the selected files: the reader starts at byte zero and the punch resumes appending.
+Entry closes the reader and punch files and synchronises pending card writes. Paper tape emulation is suspended while the modern computer owns the SD card. After ejecting and exiting, the firmware remounts the filesystem, refreshes the menus and reopens the selected files: the reader starts at byte zero and the punch resumes appending. If remounting fails, emulation remains disabled and `PAPER_LOW` is asserted.
 
 The firmware does not reload `/ptape.cfg` when exiting USB mass storage mode. If you edit that file on the computer, safely eject, exit the mode and power-cycle the emulator to load the changes. Normal menu changes save settings without this extra step.
 
@@ -234,9 +237,9 @@ USB transfer speeds are limited by the STM32F103 and the SD card interface. Usin
 
 The emulator operates at the paper tape byte-stream level. Each file byte represents one eight-channel paper tape character. Reader requests transfer those bytes in order, and punch requests store the received bytes in order.
 
-The emulator does not interpret or convert HP absolute binary records, ASCII text or other tape formats, and it does not add leaders, trailers or checksums. A file for the HP absolute binary loader must already contain a correctly formatted absolute binary paper tape image. Changing a filename extension does not convert its contents.
+The emulator does not interpret or convert HP 21xx absolute binary records, ASCII text or other tape formats, and it does not add leaders, trailers or checksums. A file for the HP 21xx absolute binary loader must already contain a correctly formatted absolute binary paper tape image. Changing a filename extension does not convert its contents.
 
-## Connecting the emulator to the HP computer
+## Connecting the emulator to the HP 21xx
 
 ### Supported HP interfaces
 
@@ -252,49 +255,47 @@ The emulator connects to the external-device connector of an HP interface card, 
 
 HP's [1978 hardware data, 12566 specifications](https://www.bitsavers.org/pdf/hp/1000/5953-0894_HP_1000_Computers_Hardware_Data_Aug78.pdf#page=81) distinguishes ground-true standard cards from positive-true option 002. Positive or negative **voltage range** and positive-true or ground-true **data sense** are separate properties. The [HP manuals](#hp-reference-documentation), the fitted card's part number and its jumper wiring take precedence over a generic setting example. This table describes supported configurations, not a test record for every card revision.
 
-**The voltage selection is shared by the reader and punch outputs.** Use two 5 V interfaces or two positive-voltage 12 V interfaces; do not connect cards requiring different levels. In particular, selecting +12V can expose a 5 V card to the wrong voltage. A LOW/HIGH polarity change does not make negative-voltage interfaces compatible. Set the voltage with the HP cables disconnected, and stop HP I/O before changing polarity.
+**The voltage selection is shared by the reader and punch outputs.** Use two 5 V interfaces or two positive-voltage 12 V interfaces; do not connect cards requiring different levels. In particular, selecting +12V can expose a 5 V card to the wrong voltage. A LOW/HIGH polarity change does not make negative-voltage interfaces compatible. Set the voltage with the reader and punch cables disconnected, and stop HP 21xx I/O before changing polarity.
 
 ### Cable construction and connector numbering
 
-The HP external connector is a **48-pin, 0.156-inch (3.96 mm) pitch** connector; EDAC and Sullins manufacture connectors of this type. Match the connector to the actual HP card. I used a **26-pin ribbon connector** at the emulator and split the cable into two 13-conductor halves, one for each HP connector.
+The HP 21xx interface cards use a **48-pin, 0.156-inch (3.96 mm) pitch** external connector; EDAC and Sullins manufacture connectors of this type. Match the connector to the exact interface card. I used a **26-pin ribbon connector** at the emulator and split the cable into two 13-conductor halves, one for each card's external connector.
 
 The current emulator's connector is **J5**, a 2 × 13 IDC header. The tables use connector **contact numbers**, not left-to-right positions in a photograph. IDC pins alternate between the two rows: conductors 1–13 and 14–26 are the punch and reader cable halves, not individual physical rows. Identify pin 1 from the PCB/header marking and maintain the cable's pin-1 identification through the IDC plug.
 
-HP connectors use both numbered and lettered contacts; `AA` is a contact label, not a pair of A contacts. Read the correct mating-face or solder-side drawing in the HP manual: the two views are mirrored. Verify continuity from each numbered emulator contact to the specified HP contact before applying power. The signal directions below are relative to the emulator and were checked against its schematic.
+The connectors on the interface cards use both numbered and lettered contacts; `AA` is a contact label, not a pair of A contacts. Read the correct mating-face or solder-side drawing in the card's manual: the two views are mirrored. Verify continuity from each numbered emulator contact to the specified contact on the interface card before applying power. The signal directions below are relative to the emulator and were checked against its schematic.
 
-### Optional 5 V supply from the HP
+### Optional 5 V supply from an interface card
 
-The emulator can be powered from USB-C without modifying an HP card. Alternatively, an HP card can supply **5 V** through the cable. I modified my 12566 cards to put 5 V on the otherwise unused HP contact **20**; the original cable design also uses contact 20 on the 12597. Confirm that this contact is unused on your exact card and cable before making the modification. This is an optional modification, not a standard power output guaranteed on every HP card.
+The emulator can be powered from USB-C without modifying an interface card. Alternatively, an interface card can supply **5 V** through the cable. I modified my 12566 cards to put 5 V on the otherwise unused card contact **20**; the original cable design also uses contact 20 on the 12597. Confirm that this contact is unused on your exact card and cable before making the modification. This is an optional modification, not a standard power output guaranteed on every interface card.
 
-Below is an example of how +5V power can be connected on a HP 12597 board. Your card might be different. Please verify that you actually do this patch correctly. Doing it in the wrong way may damage your HP 21xx computer and/or the paper tape emulator. 
+The example below shows a 5 V supply connection on an HP 12597 board. Verify the wiring against your exact card before making this modification; an incorrect connection can damage the HP 21xx or the emulator.
 
 ![Power from 12597 board](HP12597_Power_Patch.JPG)
 
 The punch cable carries that supply to emulator pin **1**, and the reader cable to pin **26**.  Connect signal grounds as shown. **The cable power supply is always 5 V, including when 12 V signalling is selected**; the emulator generates its higher signal voltage internally.
 
-Schottky diodes feed the common emulator supply while limiting backfeeding between supply inputs. They do **not** provide galvanic isolation: USB, reader and punch grounds are connected together. The original intent was to allow USB and HP power together, and potentially reader/punch connections to separate computers; the diodes alone do not establish that arbitrary combinations of equipment or ground potentials are safe.
-
-
+Schottky diodes feed the common emulator supply while limiting backfeeding between supply inputs. They do **not** provide galvanic isolation: USB, reader and punch grounds are connected together. The original intent was to allow USB power together with power from an HP 21xx interface card, and potentially reader/punch connections to separate minicomputers; the diodes alone do not establish that arbitrary combinations of equipment or ground potentials are safe.
 
 ### Reader cable pinout
 
 | Emulator 26-pin contact | Signal | Direction | HP 12566 contact | HP 12566 signal | HP 12597 contact | HP 12597 signal |
 | --- | --- | --- | --- | --- | --- | --- |
 | 14 | NC | — | N/A | N/A | — | — |
-| 15 | INCR | HP → emulator | 22 | Device command | AA | Read |
-| 16 | OUTFR | emulator → HP | 23 | Device flag | 23 | Feed hole |
-| 17 | OUT7 | emulator → HP | 8 | Bit 7 | 8 | Bit 7 |
-| 18 | OUT6 | emulator → HP | 7 | Bit 6 | 7 | Bit 6 |
-| 19 | OUT5 | emulator → HP | 6 | Bit 5 | 6 | Bit 5 |
-| 20 | OUT4 | emulator → HP | 5 | Bit 4 | 5 | Bit 4 |
-| 21 | OUT3 | emulator → HP | 4 | Bit 3 | 4 | Bit 3 |
-| 22 | OUT2 | emulator → HP | 3 | Bit 2 | 3 | Bit 2 |
-| 23 | OUT1 | emulator → HP | 2 | Bit 1 | 2 | Bit 1 |
-| 24 | OUT0 | emulator → HP | 1 | Bit 0 | 1 | Bit 0 |
+| 15 | INCR | HP 21xx → emulator | 22 | Device command | AA | Read |
+| 16 | OUTFR | emulator → HP 21xx | 23 | Device flag | 23 | Feed hole |
+| 17 | OUT7 | emulator → HP 21xx | 8 | Bit 7 | 8 | Bit 7 |
+| 18 | OUT6 | emulator → HP 21xx | 7 | Bit 6 | 7 | Bit 6 |
+| 19 | OUT5 | emulator → HP 21xx | 6 | Bit 5 | 6 | Bit 5 |
+| 20 | OUT4 | emulator → HP 21xx | 5 | Bit 4 | 5 | Bit 4 |
+| 21 | OUT3 | emulator → HP 21xx | 4 | Bit 3 | 4 | Bit 3 |
+| 22 | OUT2 | emulator → HP 21xx | 3 | Bit 2 | 3 | Bit 2 |
+| 23 | OUT1 | emulator → HP 21xx | 2 | Bit 1 | 2 | Bit 1 |
+| 24 | OUT0 | emulator → HP 21xx | 1 | Bit 0 | 1 | Bit 0 |
 | 25 | GND | Common | 24 | Ground | 24 | Ground |
-| 26 | +5V | HP → emulator (optional) | 20 | Optional 5 V supply | 20 | Optional 5 V supply |
+| 26 | +5V | HP 21xx → emulator (optional) | 20 | Optional 5 V supply | 20 | Optional 5 V supply |
 
-`INCR` is the read command from the HP. `OUTFR` returns the reader flag/feed-hole acknowledgement; `OUT0`–`OUT7` carry the selected file's byte to the HP.
+`INCR` is the read command from the HP 21xx reader interface card. `OUTFR` returns the reader flag/feed-hole acknowledgement; `OUT0`–`OUT7` carry the selected file's byte to that card.
 
 ### Punch cable pinout
 
@@ -302,23 +303,25 @@ Schottky diodes feed the common emulator supply while limiting backfeeding betwe
 
 | Emulator 26-pin contact | Signal | Direction | HP 12566 contact | HP 12566 signal | HP 12597 contact | HP 12597 signal |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | +5V | HP → emulator (optional) | 20 | Optional 5 V supply | 20 | Optional 5 V supply |
+| 1 | +5V | HP 21xx → emulator (optional) | 20 | Optional 5 V supply | 20 | Optional 5 V supply |
 | 2 | GND | Common | 24 | Ground | 24 | Ground |
-| 3 | IN0 | HP → emulator | A | Bit 0 | A | Bit 0 |
-| 4 | IN1 | HP → emulator | B | Bit 1 | B | Bit 1 |
-| 5 | IN2 | HP → emulator | C | Bit 2 | C | Bit 2 |
-| 6 | IN3 | HP → emulator | D | Bit 3 | D | Bit 3 |
-| 7 | IN4 | HP → emulator | E | Bit 4 | E | Bit 4 |
-| 8 | IN5 | HP → emulator | F | Bit 5 | F | Bit 5 |
-| 9 | IN6 | HP → emulator | H | Bit 6 | H | Bit 6 |
-| 10 | IN7 | HP → emulator | J | Bit 7 | J | Bit 7 |
-| 11 | OUTFP | emulator → HP | 23 | Device flag | 23 | Flag |
-| 12 | INCP | HP → emulator | 22 | Device command | AA | Punch |
-| 13 | PAPER_LOW | emulator → HP | 6 | Bit 5 | 6 | Low tape |
+| 3 | IN0 | HP 21xx → emulator | A | Bit 0 | A | Bit 0 |
+| 4 | IN1 | HP 21xx → emulator | B | Bit 1 | B | Bit 1 |
+| 5 | IN2 | HP 21xx → emulator | C | Bit 2 | C | Bit 2 |
+| 6 | IN3 | HP 21xx → emulator | D | Bit 3 | D | Bit 3 |
+| 7 | IN4 | HP 21xx → emulator | E | Bit 4 | E | Bit 4 |
+| 8 | IN5 | HP 21xx → emulator | F | Bit 5 | F | Bit 5 |
+| 9 | IN6 | HP 21xx → emulator | H | Bit 6 | H | Bit 6 |
+| 10 | IN7 | HP 21xx → emulator | J | Bit 7 | J | Bit 7 |
+| 11 | OUTFP | emulator → HP 21xx | 23 | Device flag | 23 | Flag |
+| 12 | INCP | HP 21xx → emulator | 22 | Device command | AA | Punch |
+| 13 | PAPER_LOW | emulator → HP 21xx | 6 | Bit 5 | 6 | Low tape |
 
-`INCP` is the punch command from the HP, and `IN0`–`IN7` carry its byte. `OUTFP` acknowledges the byte. `PAPER_LOW` is an emulator output connected to Bit 5 on a 12566 input register or Low tape on the 12597.
+`INCP` is the punch command from the HP 21xx punch interface card, and `IN0`–`IN7` carry its byte. `OUTFP` acknowledges the byte. `PAPER_LOW` is an emulator output connected to Bit 5 on a 12566 input register or Low tape on the 12597.
 
-The firmware drives `PAPER_LOW` to its intended “paper available” state using the punch data polarity setting. It does not assert it for a missing SD card, a full card, end of a reader file or a closed punch file. Diagnose storage and open-file problems separately from this status signal.
+The firmware asserts `PAPER_LOW` when the SD card is absent, its filesystem cannot be mounted, or SdFat reports an SD-card I/O error. The output uses the punch data polarity setting. Status is updated at startup, on card insertion/removal, after USB remounting and during operation. A reported card I/O error remains asserted until the card is reinitialized, for example by removing and reinserting it.
+
+Reader EOF, a closed or unselected punch file, and a full filesystem alone do not assert `PAPER_LOW`. Reader EOF continues to return `0xFF`, and punch acknowledgement behavior is independent of this media-status signal.
 
 ## Hardware and assembly
 
@@ -329,11 +332,10 @@ The editable [KiCad project](kicad/hp21xx_papertape_emulator/hp21xx_papertape_em
 | Hardware / file set | Manufacturing files | Use |
 | --- | --- | --- |
 | Current V2.1 | [Gerber and drill ZIP](kicad/hp21xx_papertape_emulator/jlcpcb/production_files/GERBER-hp21xx_papertape_emulator.zip), [assembly BOM](kicad/hp21xx_papertape_emulator/jlcpcb/production_files/BOM-hp21xx_papertape_emulator.csv), [component placement / CPL](kicad/hp21xx_papertape_emulator/jlcpcb/production_files/CPL-hp21xx_papertape_emulator.csv) | Files in `jlcpcb/production_files/`; the ZIP was generated on 2026-11-29, and the placement file includes JP2/JP3. |
-| V2.0 | [Original production files](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/622b9d3dc1f30c3f11f17505c004752d530c8a08/kicad/hp21xx_papertape_emulator/jlcpcb/production_files), local tag `V2.0` (commit `622b9d3`) | Original full-size SD board without OLED polarity jumpers. Keep its Gerber, BOM and placement files together. |
-| V1.x | [Earlier production files](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/kicad/hp21xx_papertape_emulator/jlcpcb/production_files), local tag `V1.1` (commit `2c966d3`) | Earlier microSD hardware. Use the corresponding archived PCB and enclosure. |
-| Early, superseded design | [Gerber ZIP](kicad/hp21xx_papertape_emulator/production/hp21xx_papertape_emulator.zip), [BOM](kicad/hp21xx_papertape_emulator/production/bom.csv), [positions](kicad/hp21xx_papertape_emulator/production/positions.csv), [designators](kicad/hp21xx_papertape_emulator/production/designators.csv) in `production/` | **Do not use for current builds.** These January 2026 files include an earlier 20-pin J4 and do not describe the current hardware. |
+| V2.0 | [Original production files](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/622b9d3dc1f30c3f11f17505c004752d530c8a08/kicad/hp21xx_papertape_emulator/jlcpcb/production_files), commit `622b9d3` | Original full-size SD board without OLED polarity jumpers. Keep its Gerber, BOM and placement files together. |
+| V1.x | [Earlier production files](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/kicad/hp21xx_papertape_emulator/jlcpcb/production_files), commit `2c966d3` | Earlier microSD hardware. Use the corresponding archived PCB and enclosure. |
 
-Before ordering, review the Gerber preview and assembly selections against the chosen PCB revision, including SD socket, connector, LED circuit and OLED jumpers. Do not mix the legacy `production/` BOM with the current Gerbers. Manufacturing parameters beyond those in the design files are not specified here.
+Before ordering, review the Gerber preview and assembly selections against the chosen PCB revision, including SD socket, connector, LED circuit and OLED jumpers. Keep the Gerber, BOM and placement files from the same revision together. Manufacturing parameters beyond those in the design files are not specified here.
 
 ### Parts for manual assembly
 
@@ -343,7 +345,7 @@ The assembly BOM covers the surface-mount parts selected for factory assembly. T
 | --- | --- | --- | --- |
 | OLED module | 1.3-inch, 128 × 64 pixels, SH1106, I²C; must work at 3.3 V and match the pinout and mounting dimensions below | 1 | [Original display listing](https://www.aliexpress.com/item/1005007451015054.html) |
 | User buttons | 6 × 6 mm tactile switches, 13 mm high; SW2 Up, SW3 Down, SW1 Select | 3 | [Example buttons](https://www.aliexpress.com/item/1005002487399422.html) |
-| HP ribbon header | 26-pin, 2 × 13, 2.54 mm pitch, right-angle header with ejector latches; J5 | 1 | Amphenol FCI **71922-126LF**, [supplier](https://www.mouser.se/ProductDetail/649-71922-126LF) |
+| Reader/punch ribbon header | 26-pin, 2 × 13, 2.54 mm pitch, right-angle header with ejector latches; J5 | 1 | Amphenol FCI **71922-126LF**, [supplier](https://www.mouser.se/ProductDetail/649-71922-126LF) |
 | Activity LED | Red, 5 mm; D1 | 1 | — |
 | Power LED | Green, 5 mm; D2 | 1 | — |
 | Programming/debug headers | 1 × 4, 2.54 mm pitch; J1 SWD and J2 USART1 | 2 | — |
@@ -354,7 +356,7 @@ The assembly BOM covers the surface-mount parts selected for factory assembly. T
 
 The original purchasing list specified eight screws, four standoffs and eight washers. V2.x removes the upper-left OLED mounting hole **H1** to clear the full-size SD socket; **H3, H5 and H7** remain. The reduced quantities above describe those three mounting points. Check the actual screw/washer stack and underside clearance before fitting the enclosure. The display fasteners are separate from the enclosure's cover screws.
 
-A mating IDC plug, ribbon cable and suitable HP 48-pin connectors are also required; see [cable construction](#cable-construction-and-connector-numbering). V2.x includes reset switch SW4 in the surface-mount assembly BOM.
+A mating IDC plug, ribbon cable and suitable 48-pin connectors for the HP 21xx interface cards are also required; see [cable construction](#cable-construction-and-connector-numbering). V2.x includes reset switch SW4 in the surface-mount assembly BOM.
 
 ### OLED compatibility
 
@@ -393,7 +395,7 @@ The schematic connects **JP3 centre pad 2 to OLED pin 1** and **JP2 centre pad 2
 1. Inspect the assembled board and compare it with the correct revision's schematic and BOM. Confirm the SD socket and card-detect connections, and fit any parts omitted from the assembly order.
 2. Fit the programming headers, BOOT0 header, three user buttons, ribbon header and LEDs as needed. Observe LED polarity and the connector's pin-1 marking.
 3. Set the OLED power connections with power disconnected. Use the documented spacers and verify that the display and underside screw heads clear the SD socket and enclosure.
-4. Check for supply shorts, then power the board from USB-C with the HP cables disconnected. Verify OLED supply polarity before connecting the display. Program the matching firmware and check the menu and LEDs before connecting the HP.
+4. Check for supply shorts, then power the board from USB-C with the reader and punch cables disconnected. Verify OLED supply polarity before connecting the display. Program the matching firmware and check the menu and LEDs before connecting the HP 21xx.
 
 <p>
   <img src="box/IMG_7702.JPG" alt="Earlier microSD board viewed from above, showing the ribbon header, display, LEDs and three user buttons" width="280">
@@ -404,7 +406,7 @@ The schematic connects **JP3 centre pad 2 to OLED pin 1** and **JP2 centre pad 2
 
 ### Activity LED and reset-state changes
 
-V2.0 and V2.1 connect D1's anode to 3.3 V; PC13 sinks current through R3 (1 kΩ). Firmware V2.0 therefore turns the activity LED on with LOW and off with HIGH. V1.x boards use an active-high LED circuit and need V1.x firmware. In the current schematic and BOM, R64 and R76 are 2.2 kΩ pull-downs that hold the corresponding MOSFET gates low during reset. Use the [schematic and layout](kicad/hp21xx_papertape_emulator) for component and decoupling details.
+V2.0 and V2.1 connect D1's anode to 3.3 V; PC13 sinks current through R3 (1 kΩ). Firmware V2.2 therefore turns the activity LED on with LOW and off with HIGH. V1.x boards use an active-high LED circuit and need V1.x firmware. In the current schematic and BOM, R64 and R76 are 2.2 kΩ pull-downs that hold the corresponding MOSFET gates low during reset. Use the [schematic and layout](kicad/hp21xx_papertape_emulator) for component and decoupling details.
 
 ## Enclosure
 
@@ -413,7 +415,7 @@ Choose the enclosure for the PCB's SD card socket:
 | Hardware | Enclosure files | Notes |
 | --- | --- | --- |
 | V2.0 / V2.1, full-size SD | Current [FreeCAD model](box/cad/hp21xx_enclosure.FCStd), [upper shell STL](box/cad/upper_shell.stl), [bottom cover STL](box/cad/bottom_cover.stl), [STEP export](box/cad/hp21xx_enclosure.step) | V2 enclosure with the full-size SD opening; three OLED mounting points. |
-| V1.x, microSD | [Earlier CAD and STLs](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/box/cad), local `V1.1` snapshot, commit `2c966d3` | Uses the earlier microSD access opening and four display mounting points; do not print the current V2 files for an unchanged V1.x build. |
+| V1.x, microSD | [Earlier CAD and STLs](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9/box/cad), commit `2c966d3` | Uses the earlier microSD access opening and four display mounting points; do not print the current V2 files for an unchanged V1.x build. |
 
 See the [detailed CAD README](box/cad/README.md) for editing, assembly, dimensions and fit checks, and [enclosure design inputs](box/README.md) for the measurements. The original editable model is the `.FCStd` file; it includes a dimensions spreadsheet and does not require an additional workbench. The STLs contain the two halves in assembly coordinates; orient them appropriately in the slicer.
 
@@ -437,17 +439,18 @@ The STM32F103C8 firmware uses the official STM32 Arduino core, SdFat, U8g2 and a
 
 ### Downloading precompiled firmware
 
-Use [firmware V2.0](binaries/hp21xx_papertape_emulator.ino.v2.0.bin) for V2.0/V2.1 boards or [firmware V1.2](binaries/hp21xx_papertape_emulator.ino.v1.2.bin) for V1.x boards. Download the raw binary file from GitHub, rather than saving its HTML preview page. The other binaries in [`binaries/`](binaries) are retained for historical use; see [firmware releases](#firmware-releases).
+Use [firmware V2.2](binaries/hp21xx_papertape_emulator.ino.v2.2.bin) for V2.0/V2.1 boards or [firmware V1.3](binaries/hp21xx_papertape_emulator.ino.v1.3.bin) for V1.x boards. Download the raw binary file from GitHub, rather than saving its HTML preview page. The other binaries in [`binaries/`](binaries) are retained for historical use; see [firmware releases](#firmware-releases).
 
-USART1 programming below can write the downloaded `.bin` directly. **`make program` instead builds and programs the source in your checkout** using its ELF file; it does not select a binary from `binaries/`. For V1.x, use the matching V1.2 source checkout rather than main. Merely changing the Makefile's `VERSION` or the output filename does not change the LED drive or firmware version displayed by the program.
+USART1 programming below can write the downloaded `.bin` directly. **`make program` instead builds and programs the source in your checkout** using its ELF file; it does not select a binary from `binaries/`. Use `make program BOARD_REV=1` for V1.x or `make program` for V2.x. `BOARD_REV` selects the LED drive, displayed firmware version and release filename together.
 
 ### Building and programming with Docker and Make
 
 Install Docker and Make, start the Docker engine, and run these commands from the repository root:
 
 ```sh
-make setup  # Build the tool image and install its dependencies; required on first use
-make        # Build the checked-out firmware (same as make firmware)
+make setup       # Build the tool image and install its dependencies; required on first use
+make             # Build V2.2 for V2.x hardware (same as make firmware)
+make BOARD_REV=1  # Build V1.3 for V1.x hardware
 ```
 
 `make setup` is also an automatic dependency of firmware and programming targets. Its first run needs network access to download the container packages, STM32 core and libraries. It records completion in `build/docker-image.stamp`. `make image` explicitly rebuilds the tool image when needed.
@@ -457,10 +460,11 @@ Build outputs (`.bin`, `.hex`, `.elf`) are written to `build/firmware/`; compile
 Release generation is a separate, optional maintainer action:
 
 ```sh
-make release  # Build, copy the versioned binary into binaries/, then print its SHA-256
+make release BOARD_REV=1  # Build binaries/hp21xx_papertape_emulator.ino.v1.3.bin
+make release             # Build binaries/hp21xx_papertape_emulator.ino.v2.2.bin
 ```
 
-On main, this replaces `binaries/hp21xx_papertape_emulator.ino.v2.0.bin`. It does not create a Git tag or publish a release. `make compare` builds and compares against the historical V1.00 binary; a difference is expected for newer firmware and is not by itself a failed functional test.
+Each release command copies its binary into `binaries/` and prints its SHA-256. Run the two builds sequentially because they share `build/firmware/` and compiler intermediates. These commands do not create Git tags or publish releases. `make compare` builds and compares against the historical V1.00 binary; a difference is expected for newer firmware and is not by itself a failed functional test.
 
 ### Programming using ST-Link
 
@@ -473,14 +477,15 @@ Connect ST-Link using **3.3 V SWD logic**. J1 is a four-pin programming header, 
 | SWCLK | Pin 3 | PA14 |
 | GND | Pin 4 | GND |
 
-Power the emulator from USB-C with the HP cables disconnected. If your probe's 3.3 V pin is a **power output**, rather than a voltage-sense input, leave it disconnected when the board is already powered. J1 has no NRST pin. Leave BOOT0 unjumpered for normal flash startup.
+Power the emulator from USB-C with the reader and punch cables disconnected. If your probe's 3.3 V pin is a **power output**, rather than a voltage-sense input, leave it disconnected when the board is already powered. J1 has no NRST pin. Leave BOOT0 unjumpered for normal flash startup.
 
 ```sh
 make probe    # Optional: identify the STM32 through ST-Link
-make program  # Build, back up flash, program, verify loaded sections, then reset/run
+make program  # V2.x: build, back up flash, program, verify, then reset/run
+# For V1.x hardware, use: make program BOARD_REV=1
 ```
 
-The programming script saves the previous **64 KiB** of flash to a timestamped file in `build/stlink/` before loading the ELF. GDB verifies the loaded sections before resetting the MCU. After programming, check the displayed version: V2.0 on V2.x or V1.2 on V1.x. A successful flash verification checks programming, not the complete HP interface.
+The programming script saves the previous **64 KiB** of flash to a timestamped file in `build/stlink/` before loading the ELF. GDB verifies the loaded sections before resetting the MCU. After programming, check the displayed version: V2.2 on V2.x or V1.3 on V1.x. A successful flash verification checks programming, not the complete reader/punch connection to the HP 21xx.
 
 <details>
 <summary>USB access, OpenOCD bridges and remote ST-Link</summary>
@@ -520,7 +525,7 @@ On macOS, install the native tool with `brew install stm32flash`. Replace
 `PORT` with your adapter's device path, for example `/dev/cu.usbserial-A501W3K5`.
 
 ```sh
-stm32flash -w binaries/hp21xx_papertape_emulator.ino.v2.0.bin -v PORT
+stm32flash -w binaries/hp21xx_papertape_emulator.ino.v2.2.bin -v PORT
 ```
 
 On Linux, run `make setup` to build the Docker image with `stm32flash`.
@@ -530,14 +535,16 @@ device path.
 ```sh
 docker run --rm --platform linux/amd64 --device /dev/ttyUSB0 \
   -v "$PWD:/workspace:ro" hp21xx-firmware:1.1 \
-  stm32flash -w binaries/hp21xx_papertape_emulator.ino.v2.0.bin -v /dev/ttyUSB0
+  stm32flash -w binaries/hp21xx_papertape_emulator.ino.v2.2.bin -v /dev/ttyUSB0
 ```
 
-J2 pin 2 is STM32 **PA9 / USART1 TX**, pin 3 is **PA10 / USART1 RX**, pin 4 is ground, and pin 1 is the board's 3.3 V rail. Fit the shunt only for entering the factory bootloader; remove it and reset after writing. Earlier boards with BOOT0 access use a power cycle where no reset button is fitted; confirm the header against that revision's schematic and program its matching V1.2 binary. Very early boards without BOOT0 access can be programmed through SWD.
+J2 pin 2 is STM32 **PA9 / USART1 TX**, pin 3 is **PA10 / USART1 RX**, pin 4 is ground, and pin 1 is the board's 3.3 V rail. Fit the shunt only for entering the factory bootloader; remove it and reset after writing. Earlier boards with BOOT0 access use a power cycle where no reset button is fitted; confirm the header against that revision's schematic and program its matching V1.3 binary. Very early boards without BOOT0 access can be programmed through SWD.
 
 ### Building with the Arduino IDE
 
 The sketch can also be built with the official STM32 core in the Arduino IDE. Install the versions listed below and replace the bundled TinyUSB STM32 port with [TinyUSB-Arduino-STM32](https://github.com/code-fiasco/TinyUSB-Arduino-STM32), following that project's instructions. Use the same SdFat compile definitions as the Makefile; the screenshot alone does not set them. Select the upload method for your programmer.
+
+The sketch defaults to `BOARD_REV=2` for V2.2 firmware. For V1.x hardware, add `-DBOARD_REV=1` to the compiler definitions to build V1.3 with active-high LED drive.
 
 <img src="Arduino-config.png" alt="Arduino IDE Tools menu with the Generic STM32F1 series BluePill F103C8 target, smallest optimisation, Newlib Nano, USB support None and OpenOCD STLink SWD" width="720">
 
@@ -563,17 +570,29 @@ The target is **Generic STM32F1 / BluePill F103C8**, smallest (`-Os`) optimisati
 
 ## Firmware releases
 
-V1.x firmware drives the earlier active-high activity LED. V2.0 firmware drives the active-low LED on V2.0/V2.1 hardware. Both maintained versions provide reader/punch emulation, SD storage, OLED menus and USB mass storage. Use the [compatibility table](#hardware-and-firmware-compatibility) when choosing a binary.
+V1.3 firmware drives the earlier active-high activity LED. V2.2 firmware drives the active-low LED on V2.0/V2.1 hardware. Both maintained versions provide reader/punch emulation, SD storage, OLED menus and USB mass storage. Use the [compatibility table](#hardware-and-firmware-compatibility) when choosing a binary.
 
-Dates below are repository history dates, not dates of GitHub Releases. V2.0 has several builds under the same displayed version; use the current corrected binary.
+Dates below are build or repository history dates, not dates of GitHub Releases. Older V2.0 builds reused the same displayed version; V2.2 and V1.3 include USB-mode button protection, independent reader/punch file selection and SD-media status on `PAPER_LOW`.
 
 | Firmware | Date / history | Hardware | Binary | Source snapshot |
 | --- | --- | --- | --- | --- |
-| **V2.0, corrected build** | First added 2026-11-08; latest binary update 2026-11-23 | V2.0 / V2.1 | [V2.0](binaries/hp21xx_papertape_emulator.ino.v2.0.bin) | [Corrected source, `a8a21d8`](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/a8a21d8eb063ef3d7adf1539845c9a3663a367a5), maintained on [main](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/main) |
-| **V1.2** | 2026-11-23; binary also added to main on 2026-11-29 | V1.0 / V1.1 | [V1.2](binaries/hp21xx_papertape_emulator.ino.v1.2.bin) | Local branch `firmware/v1.2`, commit `bd44199a2bf6b32a683873f2d4dc63b6cb692521`; see publication status below |
-| V1.1 | 2026-11-07 | V1.x | [V1.1](binaries/hp21xx_papertape_emulator.ino.v1.1.bin) | [Source and hardware, `2c966d3`](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9), local tag `V1.1` |
+| **V2.2** | 2026-12-02 | V2.0 / V2.1 | [V2.2](binaries/hp21xx_papertape_emulator.ino.v2.2.bin) | [Shared sketch](src/hp21xx_papertape_emulator/hp21xx_papertape_emulator.ino), `make release` (`BOARD_REV=2`) |
+| **V1.3** | 2026-12-02 | V1.0 / V1.1 | [V1.3](binaries/hp21xx_papertape_emulator.ino.v1.3.bin) | [Shared sketch](src/hp21xx_papertape_emulator/hp21xx_papertape_emulator.ino), `make release BOARD_REV=1` |
+| V2.0, polarity-corrected build | First added 2026-11-08; latest binary update 2026-11-23 | V2.0 / V2.1 | [V2.0](binaries/hp21xx_papertape_emulator.ino.v2.0.bin) | [Corrected source, `a8a21d8`](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/a8a21d8eb063ef3d7adf1539845c9a3663a367a5); superseded by V2.2 |
+| V1.2 | 2026-11-23; binary also added to main on 2026-11-29 | V1.0 / V1.1 | [V1.2](binaries/hp21xx_papertape_emulator.ino.v1.2.bin) | Historical commit `bd44199a2bf6b32a683873f2d4dc63b6cb692521`; superseded by V1.3 |
+| V1.1 | 2026-11-07 | V1.x | [V1.1](binaries/hp21xx_papertape_emulator.ino.v1.1.bin) | [Source and hardware, `2c966d3`](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/2c966d319f7fd779e300e29b564e3291e29685e9) |
 | V1.00 | Binary added 2026-06-16 | Earlier V1.x hardware; superseded | [V1.00](binaries/hp21xx_papertape_emulator.ino.v1.00.bin) | [Snapshot, `965af28`](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/965af289284fd3220a4a3792e1c71f8e456aa581) |
 | V0.01 | Binary added 2026-06-15 | Early hardware; compatibility with later revisions not established | [V0.01](binaries/hp21xx_papertape_emulator.ino.v0.01.bin) | [Published `version-0.01` tag](https://github.com/MattisLind/hp21xx_papertape_emulator/tree/version-0.01) |
+
+### V2.2 and V1.3: USB buttons, file selection and media status
+
+- USB MSC owns the SD card exclusively. All long presses and short Up/Down presses are ignored while it is active; a short Select press exits after the modern computer has safely ejected the disk.
+- Reader and punch file selections are independent: selecting or creating a punch file preserves the reader position, and selecting a reader file preserves the open punch stream and its buffered data.
+- `PAPER_LOW` reports an absent SD card, a failed filesystem mount or a reported SD-card I/O error. Physical card presence and filesystem readiness are tracked separately, including after USB remounting. Punch acknowledgement and reader EOF behavior are retained.
+- Both versions build from the same source. `BOARD_REV=1` selects V1.3 and active-high LED drive; `BOARD_REV=2` (default) selects V2.2 and active-low LED drive. The LED starts at its inactive level on both variants.
+- Retains the earlier data-polarity and configuration-persistence fixes. Older binaries remain available for historical use.
+
+Host checks cover USB buttons, data polarity, independent file selection and media status. Both firmware variants build with the pinned toolchain; these release builds have not yet been tested on physical hardware.
 
 ### V2.0 for V2.x hardware
 
@@ -581,55 +600,63 @@ Dates below are repository history dates, not dates of GitHub Releases. V2.0 has
 - Corrected reader/punch data polarity handling, with the V1.1 configuration persistence fix retained.
 - Docker/Make builds using the official STM32 Arduino core and pinned libraries.
 
-The November 23 binary includes the polarity correction. The local **`V2.0` tag at `622b9d3` is the November 8 PCB manufacturing snapshot** and predates that corrected firmware. It is useful for the original V2.0 hardware files, not as the recommended firmware source.
+The November 23 binary includes the polarity correction. The **`V2.0` tag at `622b9d3` is the November 8 PCB manufacturing snapshot** and predates that corrected firmware. Use V2.2 for current V2.x firmware.
 
 ### V1.2 for V1.x hardware
 
 - Corrected reader/punch data polarity handling, matching V2.0's logic sense settings.
 - Retains active-high activity LED drive, the existing display layout and buffered SD writes.
-- Includes all fixes from V1.1; recommended over V1.00 or V1.1 on earlier hardware.
+- Includes all fixes from V1.1; superseded by V1.3 on earlier hardware.
 
-The binary in main is byte-for-byte identical to the one on the local `firmware/v1.2` branch. That branch is based on the V1.1 snapshot. **Main's source still builds V2.0**, even though it also contains the V1.2 binary.
+V1.2 was based on the V1.1 source. Use the current shared source to build V1.3 for V1.x hardware.
 
 ### Earlier firmware
 
-**V1.1** added the menu-header version indicator, fixed restoration of `device.use12V` from `/ptape.cfg` and introduced the container build environment. The existing project record reports successful ST-Link programming/readback on the original hardware, confirmation of the V1.1 menu indicator, and retention of the 12 V setting after a power cycle. V1.2 supersedes it.
+**V1.1** added the menu-header version indicator, fixed restoration of `device.use12V` from `/ptape.cfg` and introduced the container build environment. The existing project record reports successful ST-Link programming/readback on the original hardware, confirmation of the V1.1 menu indicator, and retention of the 12 V setting after a power cycle. Current V1.3 firmware retains these fixes.
 
 **V1.00** moved to the official STM32 Arduino core and TinyUSB. **V0.01** used the earlier Maple/Roger Clark core and USBComposite/USBMassStorage libraries. These binaries and source snapshots are historical; build them with the dependencies documented at their own revisions rather than assuming the current Docker image reproduces them.
 
-### Source and release publication status
+### Firmware source
 
-A public remote check on **2026-12-01** found only the `main` branch and `version-0.01` tag, and no GitHub Releases. The local `V1.1` and `V2.0` tags are not published under those names; links above use their commits, which are in main's history. No V1.2 or V2.1 tag exists locally or remotely. V2.1 uses firmware V2.0 and does not need its own firmware binary.
-
-The V1.2 binary is available in main, but its source branch `firmware/v1.2` is only present locally in this checkout. A fresh public clone cannot obtain that branch by name until the owner publishes it. Release publication and version tags remain owner tasks; no missing release is implied by the Docker image name `hp21xx-firmware:1.1`, which is a build-tool image name rather than a firmware version.
+V1.3 and V2.2 use the same [firmware source](src/hp21xx_papertape_emulator/hp21xx_papertape_emulator.ino). Select V1.x hardware with `BOARD_REV=1` or V2.x hardware with `BOARD_REV=2` (the default); no separate V1.x source branch is needed. The Docker image name `hp21xx-firmware:1.1` identifies the build tools rather than the firmware version.
 
 ## Troubleshooting
 
-Stop HP I/O before changing cables, file selections or configuration. Disconnect power before changing OLED links or checking wiring.
+Stop reader/punch I/O on the HP 21xx before changing cables, file selections or configuration. Disconnect power before changing OLED links or checking wiring.
 
 | Symptom | Possible cause or solution |
 | --- | --- |
 | Blank OLED display | Verify board power and the display's 3.3 V supply, four-pin ordering and I²C connections. The firmware expects an SH1106 module; the schematic's SSD1306 label is not a controller-compatibility guarantee. |
 | OLED power polarity is wrong | Disconnect power immediately. On V2.1, check JP3 for display pin 1 and JP2 for pin 2 against the [jumper table](#v21-oled-polarity-selection). Check for links to both outer pads before repowering. Earlier boards have a fixed power-pin order. |
-| SD card is not recognised | Insert the correct card type fully; check FAT12/16/32 formatting and the socket's card-detect contact. exFAT/NTFS are unsupported. After correcting the card, restart with it inserted to initialise the filesystem again. |
+| SD card is not recognised | Insert the correct card type fully; check FAT12/16/32 formatting and the socket's card-detect contact. exFAT/NTFS are unsupported. After correcting the card, remove and reinsert it to retry initialization. `PAPER_LOW` clears when the card is readable. |
 | Tape files do not appear | Put regular files directly in `/tapes/`, not subdirectories. Keep names within 63 bytes and the directory within the 32-entry menu limit, including hidden files. After USB changes, safely eject and exit USB mode to refresh the list. |
 | SD card access is slow | Use the recommended approximately 32 MB partition; much larger filesystems can increase access time. No specific throughput is guaranteed. |
 | USB mass storage access is slow | Transfers share the STM32F103 and SPI SD interface. Keep the FAT partition small; copy large collections with an external card reader while the emulator is powered off if preferred. |
 | USB mass storage mode will not start | It requires a recognised SD card and detected USB power. Connect a USB **data** cable to the computer, then hold Up from the main menu. |
-| Reader data is wrong or inverted | Check `RDR DATA ACTIVE`, the eight data wires and the card's actual logic sense. Use V1.2 on V1.x or the corrected V2.0 on V2.x. Confirm that the file already contains the required tape format. |
-| Punched data is wrong or inverted | Check `PUN DATA ACTIVE`, the eight punch input wires, shared signal voltage and the card configuration. Use the corrected firmware and the [all-byte punch test](#hp-punch-test-at-select-code-13). |
+| Reader data is wrong or inverted | Check `RDR DATA ACTIVE`, the eight data wires and the card's actual logic sense. Use V1.3 on V1.x or V2.2 on V2.x. Confirm that the file already contains the required tape format. |
+| Punched data is wrong or inverted | Check `PUN DATA ACTIVE`, the eight punch input wires, shared signal voltage and the card configuration. Use the current firmware and the [all-byte punch test](#hp-21xx-punch-test-at-select-code-13). |
 | Reader supplies repeated `377` (octal) | The file has reached EOF; this firmware returns `0xFF` on further requests. Rewind or select the intended reader file. |
 | HP 21xx waits indefinitely for reader/punch completion | Confirm that the relevant file opened on a recognised card, USB mode is off, the HP 21xx program uses the correct select code, and command/flag wiring and polarity match the card. A displayed filename alone does not confirm a successful open. |
-| PAPER_LOW does not indicate missing media | The firmware holds its intended paper-available state; it does not report SD presence, free space or file-open status. Check those separately. |
-| Missing punched data after power-off | Writes are buffered. Stop the HP program and [close the punch file](#closing-punch-files) by switching/creating a punch file or entering USB mode before removing power. |
+| PAPER_LOW is asserted | Check that the SD card is present and has a readable FAT12/16/32 filesystem. A reported SD-card I/O error also asserts it; remove and reinsert the card to reinitialize it. Match punch data polarity to the punch interface card. Free space, file-open status and reader EOF are separate conditions. |
+| Missing punched data after power-off | Writes are buffered. Stop the punch program on the HP 21xx and [close the punch file](#closing-punch-files) by switching/creating a punch file or entering USB mode before removing power. |
 | Unexpected old data in a punch file | Existing files are appended to, including after a power cycle. Choose **+ New punch file** for a fresh capture. |
 | A new punch file is not created | Check that the card has free space and that an unused name remains in `PUNCH000.BIN`–`PUNCH999.BIN`. Creation errors return to the main menu without a dedicated error message. |
 | Activity LED stays lit or acts inverted | Check that firmware matches the PCB: V1.x LED drive is active high; V2.x is active low. Also check LED orientation. |
-| Saved settings do not return | A usable SD card is required to save `/ptape.cfg`. V1.00 had the voltage-restoration bug fixed in V1.1; use V1.2 on V1.x. After editing the file over USB, eject, exit USB mode and power-cycle. |
+| Saved settings do not return | A readable SD card is required to save `/ptape.cfg`. Use the intended card at startup. After editing the file over USB, eject, exit USB mode and power-cycle to load the changes. |
 | Firmware does not start after programming | Remove the BOOT0 shunt and reset (SW4 on V2.x), or power-cycle where no reset button is fitted. Check the target supply and matching firmware. A blank OLED alone does not prove that the MCU failed to start. |
 | ST-Link cannot connect | Run `make probe`; verify J1 pin numbers, SWDIO, SWCLK, common ground and powered target. J1 pin 1 is 3.3 V. On Linux check container USB access; on macOS or with a remote bridge check `build/stlink/bridge.log` and the selected `PROGRAM_HOST`. |
 
 ## Testing and verification
+
+### Host-side USB button regression check
+
+The [button check](scripts/check_buttons.py) compiles the sketch's button debounce and dispatch functions on the host. It checks every button's short and long presses during USB MSC, release after a long press, normal shortcuts outside MSC, and the displayed version and LED polarity for both hardware variants:
+
+```sh
+python3 scripts/check_buttons.py
+```
+
+It requires Python 3 and a C++11 compiler (`CXX` can override it). GPIO, time, USB transitions and filesystem actions are simulated; physical USB/SD operation still needs a board test.
 
 ### Host-side firmware polarity check
 
@@ -641,15 +668,35 @@ python3 scripts/check_punch.py
 
 It requires Python 3 and a C++11 compiler; `CXX` can select another compiler. It verifies the data-function logic with simulated GPIO. It does not test the physical interface, handshake timing, SD card or USB connection.
 
-### HP punch test at select code 13
+### Host-side file selection regression check
 
-The supplied [HP punch test tape](hp21xx-punch-test.abs) is an absolute binary paper tape image. It loads **12 words at octal `02000`**, starts at `02000`, and sends all **256 byte values from octal `000` through `377`** to the punch interface at **select code `13` (octal)**. It waits for the completion flag after each byte, clears the interface control when finished and halts with A = `000400` and P = `02013`.
+The [file selection check](scripts/check_files.py) exercises the sketch's file-selection and punch-creation functions against simulated files. It verifies reader-position preservation when selecting or creating a punch file, preservation of the punch handle and buffered data when selecting a reader file, append behavior, failed opens, and reopening both files for lifecycle transitions:
 
-The tape's record checksum (`105010` octal) and instructions have been checked. Running the extracted record in the local HP simulator produced exactly `00 01 02 … FD FE FF` in hexadecimal. This is a simulator verification of the supplied test program, not a physical emulator test result.
+```sh
+python3 scripts/check_files.py
+```
 
-1. Copy `hp21xx-punch-test.abs` into `/tapes/`. Use a punch card configured at select code **13**, and confirm voltage, data sense and command/flag polarity. The reader can have a different select code; use its actual code in the HP loader.
+It requires Python 3 and a C++11 compiler (`CXX` can override it). It checks the firmware's file-handling decisions; physical SD-card operation still needs a board test.
+
+### Host-side media status regression check
+
+The [media status check](scripts/check_media.py) exercises `PAPER_LOW` under both punch polarities, card insertion/removal, failed mounts, USB remounting and reported SD-card I/O faults. It also checks that reader EOF still returns acknowledged `0xFF` bytes and failed punch writes retain their acknowledgement behavior:
+
+```sh
+python3 scripts/check_media.py
+```
+
+It requires Python 3 and a C++11 compiler (`CXX` can override it). GPIO, storage, USB and time are simulated; physical signal levels and SD operation still need board tests.
+
+### HP 21xx punch test at select code 13
+
+The supplied [HP 21xx punch test tape](hp21xx-punch-test.abs) is an absolute binary paper tape image. It loads **12 words at octal `02000`**, starts at `02000`, and sends all **256 byte values from octal `000` through `377`** to the punch interface at **select code `13` (octal)**. It waits for the completion flag after each byte, clears the interface control when finished and halts with A = `000400` and P = `02013`.
+
+The tape's record checksum (`105010` octal) and instructions have been checked. Running the extracted record in an HP 21xx simulator produced exactly `00 01 02 … FD FE FF` in hexadecimal. This is a simulator verification of the supplied test program, not a physical emulator test result.
+
+1. Copy `hp21xx-punch-test.abs` into `/tapes/`. Use a punch interface card configured at select code **13**, and confirm voltage, data sense and command/flag polarity. The reader can have a different select code; use its actual code in the HP 21xx loader.
 2. Select **Punch → + New punch file** and note the generated name. Then select the test tape as the reader file.
-3. Load the tape using the HP absolute binary loader procedure for your computer and reader interface. Once loaded, start the program at **02000 octal**. It uses locations `02000`–`02013`; make sure that memory can be used for the test.
+3. Load the tape using the absolute binary loader procedure for your HP 21xx and reader interface. Once loaded, start the program at **02000 octal**. It uses locations `02000`–`02013`; make sure that memory can be used for the test.
 4. After the program halts, [close the punch file](#closing-punch-files), enter USB mass storage mode and copy the output to the modern computer.
 5. Check that the output is **exactly 256 bytes** with each value in ascending order. For example, after replacing `PUNCH000.BIN` with your copied filename:
 
@@ -657,28 +704,28 @@ The tape's record checksum (`105010` octal) and instructions have been checked. 
 python3 -c 'from pathlib import Path; data = Path("PUNCH000.BIN").read_bytes(); assert data == bytes(range(256)); print("PASS: 256 bytes, 000 through 377 octal")'
 ```
 
-The resulting punch file contains the raw 256-byte pattern, without absolute binary records, leaders or trailers. To read it back, use an HP program that reads and checks raw bytes; do not pass it to the absolute binary loader as if it were a loadable program.
-
-The test tape and [sample configuration](ptape.cfg) are currently **untracked owner-supplied files in this checkout**. The links work locally; the files need to be included by the owner when publishing this documentation. The sample selects 12 V signalling and a particular handshake configuration; it is not a universal test configuration.
+The resulting punch file contains the raw 256-byte pattern, without absolute binary records, leaders or trailers. To read it back, use an HP 21xx program that reads and checks raw bytes; do not pass it to the absolute binary loader as if it were a loadable program. The [sample configuration](ptape.cfg) selects 12 V signalling and a particular handshake configuration; check that it matches your interface cards before using it.
 
 ### Practical hardware checks
 
-Use firmware matching the PCB revision and a known-good cable. 
+Use firmware matching the PCB revision and a known-good cable.
 
 | Check | Procedure and expected result |
 | --- | --- |
-| Reader operation and rewind | Load a known-good absolute binary tape, then stop the HP, hold Down from the main menu and repeat the load. The reader should restart from byte zero. The supplied punch program can serve as the loadable test tape. |
+| Reader operation and rewind | Load a known-good absolute binary tape, then stop reader I/O on the HP 21xx, hold Down from the main menu and repeat the load. The reader should restart from byte zero. The supplied punch program can serve as the loadable test tape. |
 | Punch operation and all eight data bits | Run the select-code-13 test into a new file and compare all 256 bytes as above. The sequence exercises every data-bit combination. |
-| Signal polarity | Match the configured card's logic sense and handshake jumpers, then repeat the byte comparison. Test another sense only with an HP card configured for it, stopping I/O before changes. A complemented pattern points to a data-polarity mismatch. |
+| Signal polarity | Match the interface card's logic sense and handshake jumpers, then repeat the byte comparison. Test another sense only with a card configured for it, stopping HP 21xx I/O before changes. A complemented pattern points to a data-polarity mismatch. |
 | Automatic file creation | Create two new punch files and confirm that unused sequence numbers are chosen and both files remain present. |
+| Independent file selection | Read part of a known tape, then select or create a punch file and verify that reading continues with the next byte. Select a different reader file while the punch file is open and verify that subsequent punched bytes continue appending to the same output file. |
+| Paper status | Check `PAPER_LOW` with no card (asserted), a readable FAT card (deasserted), and an unreadable test card (asserted). Removing and reinserting a readable card should restore paper-available status. Use the punch polarity appropriate to the punch interface card. |
 | Appending | After saving the first 256-byte capture, exit USB mode to reopen the same punch file, run the program again and close it. The file should now contain 512 bytes: two identical 256-byte sequences. |
-| File integrity and reader data | Compare the saved bytes on the modern computer. Then select the closed punch output as a reader file and read it with an HP byte-checking routine. A documented companion reader test would make this check easier. |
-| Configuration persistence | Change a setting with the HP disconnected, select EXIT, power-cycle and confirm that the setting and selected filenames return. The reader should reopen at byte zero. Restore the correct interface settings before reconnecting. |
+| File integrity and reader data | Compare the saved bytes on the modern computer. Then select the closed punch output as a reader file and read it with an HP 21xx byte-checking routine. A documented companion reader test would make this check easier. |
+| Configuration persistence | Change a setting with the HP 21xx disconnected, select EXIT, power-cycle and confirm that the setting and selected filenames return. The reader should reopen at byte zero. Restore the correct interface settings before reconnecting. |
 | USB mass storage | Copy a known file onto the card through USB, safely eject and exit, then check it appears in the menu. Re-enter USB mode and compare the copied file's bytes or checksum with the original. |
 
 ### Useful future verification
 
-Record physical reader/punch results for each hardware revision and HP interface configuration, including all-byte tests, flag/command waveforms and EOF behavior. Add a companion HP raw-byte reader test and publish the existing punch tape with its assembly source and select-code instructions.
+Record physical reader/punch results for each hardware revision and HP 21xx interface configuration, including all-byte tests, flag/command waveforms and EOF behavior. Add a companion HP 21xx raw-byte reader test and assembly source for the supplied punch tape.
 
 Useful measurements would include reader throughput, punch throughput, USB transfer speed and current consumption. Record the firmware, interface voltage, card type, partition size and test conditions with each result; no measured performance figures are established here.
 
@@ -697,11 +744,11 @@ Check the manual for the exact interface variant and board revision before wirin
 - [HP 1000 Computers Hardware Data, August 1978 — 12566 electrical specifications](https://www.bitsavers.org/pdf/hp/1000/5953-0894_HP_1000_Computers_Hardware_Data_Aug78.pdf#page=81).
 - [HP General Purpose Register Diagnostic Reference Manual, April 1982](https://bitsavers.trailing-edge.com/pdf/hp/1000/Diagnostics/24391-90001_Apr-1982.pdf) — distinguishes ground-true and positive-true 12566B/C variants and positive/negative 12597A variants. Its diagnostic procedures and test connectors are for the HP interface cards; they are not a substitute for checking the complete emulator.
 
-Local project references: [firmware source](src/hp21xx_papertape_emulator/hp21xx_papertape_emulator.ino), [KiCad design](kicad/hp21xx_papertape_emulator), [build/programming scripts](scripts/README.md) and [enclosure CAD documentation](box/cad/README.md).
+Project files: [firmware source](src/hp21xx_papertape_emulator/hp21xx_papertape_emulator.ino), [KiCad design](kicad/hp21xx_papertape_emulator), [build/programming scripts](scripts/README.md) and [enclosure CAD documentation](box/cad/README.md).
 
 ## Project background and acknowledgements
 
-The project grew out of a [PIC-based reader for the HP 12566 microcircuit interface](https://newton.freehostia.com/hp/). I wanted to load programs without keeping a PC next to the HP and to save the output of programs running on the machine. The SD card reader and punch grew from that idea.
+The project grew out of a [PIC-based reader for the HP 12566 microcircuit interface](https://newton.freehostia.com/hp/). I wanted to load programs without keeping a PC next to my HP 21xx minicomputer and to save the output of programs running on it. The SD card reader and punch grew from that idea.
 
 This video shows the emulator loading a chess program into my HP 2100S:
 

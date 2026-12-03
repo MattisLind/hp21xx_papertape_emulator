@@ -17,6 +17,22 @@
 #include <Adafruit_TinyUSB.h>
 #include <U8g2lib.h>
 
+#ifndef BOARD_REV
+#define BOARD_REV 2
+#endif
+
+#if BOARD_REV == 1
+static const char FIRMWARE_VERSION[] = "V1.3";
+static const uint8_t ACTIVITY_LED_ON = HIGH;
+static const uint8_t ACTIVITY_LED_OFF = LOW;
+#elif BOARD_REV == 2
+static const char FIRMWARE_VERSION[] = "V2.2";
+static const uint8_t ACTIVITY_LED_ON = LOW;
+static const uint8_t ACTIVITY_LED_OFF = HIGH;
+#else
+#error "BOARD_REV must be 1 for V1.x hardware or 2 for V2.x hardware"
+#endif
+
 #define DEBUG 0
 
 #if DEBUG
@@ -170,6 +186,9 @@ enum Section {
   SECTION_PUNCH
 };
 
+// Keep this prototype after the enum when Arduino generates declarations.
+static void openSelectedFile(Section section);
+
 UiMode uiMode = UI_MAIN;
 Section activeSection = SECTION_READER;
 uint8_t mainCursor = 0;
@@ -184,6 +203,7 @@ uint8_t punchFileCount = 0;
 File32 readerFile;
 File32 punchFile;
 bool sdPresent = false;
+bool sdMounted = false;
 bool emulatorEnabled = false;
 bool usbMscEnabled = false;
 
@@ -268,15 +288,15 @@ static void pulseAck(uint8_t pin, bool activeHigh) {
 }
 
 static void blinkActivity(void) {
-  // Revised board: PC13 sinks current through D1/R3; LOW turns the LED on.
-  digitalWrite(PIN_ACTIVITY_LED, LOW);
+  // V1.x uses active-high LED drive; V2.x sinks current through D1/R3.
+  digitalWrite(PIN_ACTIVITY_LED, ACTIVITY_LED_ON);
   activityLedOffAtMs = millis() + 1;
 }
 
 static void serviceActivityLed(void) {
   // Turn the activity LED off after a short visible blink time.
   if (activityLedOffAtMs != 0 && millis() >= activityLedOffAtMs) {
-    digitalWrite(PIN_ACTIVITY_LED, HIGH);
+    digitalWrite(PIN_ACTIVITY_LED, ACTIVITY_LED_OFF);
     activityLedOffAtMs = 0;
   }
 }
@@ -287,9 +307,10 @@ static void applyLevelSelect(void) {
 }
 
 static void updateOutOfTapeSignal(void) {
-  // Normally signal paper/tape available. This assumes the pin indicates out-of-tape,
-  // so inactive means paper is available.
-  writeConfiguredLevel(PIN_OUT_OF_TAPE, false, config.punch.dataActiveHigh);
+  // Report missing/unreadable media, independently of punch acknowledgements
+  // and reader EOF. sdErrorCode() only reads SdFat's stored status, even in MSC.
+  bool outOfPaper = !sdPresent || !sdMounted || SD.sdErrorCode() != 0;
+  writeConfiguredLevel(PIN_OUT_OF_TAPE, outOfPaper, config.punch.dataActiveHigh);
 }
 
 // -----------------------------------------------------------------------------
@@ -362,7 +383,7 @@ static void loadConfig(void) {
   // Load configuration from SD card, or create defaults if no config exists.
   setDefaultConfig();
 
-  if (!sdPresent || !SD.exists(CONFIG_FILE)) {
+  if (!sdMounted || !SD.exists(CONFIG_FILE)) {
     return;
   }
 
@@ -403,7 +424,7 @@ static void loadConfig(void) {
 
 static void saveConfig(void) {
   // Save configuration to SD card as simple key=value text.
-  if (!sdPresent) return;
+  if (!sdMounted) return;
 
   SD.remove(CONFIG_FILE);
   File32 f = SD.open(CONFIG_FILE, FILE_WRITE);
@@ -460,7 +481,7 @@ static void scanDirectory(const char *path, char files[][MAX_NAME_LEN], uint8_t 
 
 static void scanFiles(void) {
   // Ensure folders exist and refresh reader/punch file lists.
-  if (!sdPresent) {
+  if (!sdMounted) {
     readerFileCount = 0;
     punchFileCount = 0;
     return;
@@ -482,26 +503,28 @@ static void closeTapeFiles(void) {
   if (punchFile) punchFile.close();
 }
 
-static void openSelectedFiles(void) {
-  // Open selected reader and punch files for emulator operation.
-  closeTapeFiles();
+static void openSelectedFile(Section section) {
+  // Change only this section's file, preserving the other stream and position.
+  File32 &file = section == SECTION_READER ? readerFile : punchFile;
+  const char *name = section == SECTION_READER ? config.selectedReader : config.selectedPunch;
+  if (file) file.close();
 
-  if (!sdPresent) return;
+  if (!sdMounted || name[0] == '\0') return;
 
   char path[80];
+  buildPath(path, sizeof(path), TAPE_DIR, name);
+  file = SD.open(path, section == SECTION_READER ? FILE_READ : FILE_WRITE);
 
-  if (config.selectedReader[0] != '\0') {
-    buildPath(path, sizeof(path), TAPE_DIR, config.selectedReader);
-    readerFile = SD.open(path, FILE_READ);
+  if (section == SECTION_PUNCH && file) {
+    file.seek(file.size());
   }
+}
 
-  if (config.selectedPunch[0] != '\0') {
-    buildPath(path, sizeof(path), TAPE_DIR, config.selectedPunch);
-    punchFile = SD.open(path, FILE_WRITE);
-    if (punchFile) {
-      punchFile.seek(punchFile.size());
-    }
-  }
+static void openSelectedFiles(void) {
+  // Restore both streams at startup, card insertion, or USB MSC exit.
+  closeTapeFiles();
+  openSelectedFile(SECTION_READER);
+  openSelectedFile(SECTION_PUNCH);
 }
 
 static bool reopenReaderFromBeginning(void) {
@@ -515,7 +538,7 @@ static bool reopenReaderFromBeginning(void) {
 
   prepareReaderBusIdle();
 
-  if (!sdPresent || config.selectedReader[0] == '\0') {
+  if (!sdMounted || config.selectedReader[0] == '\0') {
     DBG_PRINTLN("Reader rewind failed: no SD card or no reader file selected");
     return false;
   }
@@ -537,7 +560,7 @@ static bool reopenReaderFromBeginning(void) {
 
 static bool createNewPunchFile(void) {
   // Create PUNCHnnn.BIN using the first available sequence number.
-  if (!sdPresent) return false;
+  if (!sdMounted) return false;
 
   char name[MAX_NAME_LEN];
   char path[80];
@@ -555,7 +578,7 @@ static bool createNewPunchFile(void) {
       config.selectedPunch[MAX_NAME_LEN - 1] = '\0';
       saveConfig();
       scanFiles();
-      openSelectedFiles();
+      openSelectedFile(SECTION_PUNCH);
       return true;
     }
   }
@@ -571,7 +594,7 @@ static bool createNewPunchFile(void) {
 static bool usbMscStart(void) {
   // Enter USB mass-storage mode. The SD card must no longer be used by the
   // paper tape emulator while the host computer owns it as a USB disk.
-  if (!sdPresent) return false;
+  if (!sdMounted) return false;
   if (digitalRead(PIN_USB_VBUS) == LOW) return false;
 
   closeTapeFiles();
@@ -629,13 +652,12 @@ static void usbMscStop(void) {
   uiMode = UI_MAIN;
 
   // Re-mount the filesystem view after the host has released the card.
-  if (sdPresent) {
-    beginSdFilesystem();
-  }
+  sdMounted = sdPresent && beginSdFilesystem();
 
   scanFiles();
   openSelectedFiles();
-  emulatorEnabled = sdPresent;
+  emulatorEnabled = sdMounted;
+  updateOutOfTapeSignal();
 }
 
 // -----------------------------------------------------------------------------
@@ -707,7 +729,7 @@ static void servicePunch(void) {
 
 static void serviceTapeEmulator(void) {
   // The emulator is disabled while USB MSC owns the SD card.
-  if (!emulatorEnabled || usbMscEnabled || !sdPresent) return;
+  if (!emulatorEnabled || usbMscEnabled || !sdMounted) return;
 
   serviceReader();
   servicePunch();
@@ -774,7 +796,7 @@ static bool isSelectedFile(const char *name) {
 }
 
 static void selectFile(const char *name) {
-  // Store selected file for current section and reopen emulator files.
+  // Store the selection and reopen only this section's file.
   if (activeSection == SECTION_READER) {
     strncpy(config.selectedReader, name, MAX_NAME_LEN - 1);
     config.selectedReader[MAX_NAME_LEN - 1] = '\0';
@@ -784,14 +806,14 @@ static void selectFile(const char *name) {
   }
 
   saveConfig();
-  openSelectedFiles();
+  openSelectedFile(activeSection);
 }
 
 static void drawHeader(const char *title) {
   // Draw common top header.
   display.setFont(u8g2_font_6x10_tf);
   display.drawStr(0, 8, title);
-  display.drawStr(104, 8, "V2.0");
+  display.drawStr(104, 8, FIRMWARE_VERSION);
   display.drawHLine(0, 10, 128);
 }
 
@@ -989,6 +1011,16 @@ void showMessage(const char *msg) {
 
 static void handleUiEvent(uint8_t buttonPin, bool shortPress, bool longPress) {
   // Dispatch button events according to the current UI mode.
+  // The host owns the SD card in MSC mode. Block every shortcut and menu
+  // action until a short SELECT press explicitly returns ownership.
+  if (usbMscEnabled) {
+    if (shortPress && buttonPin == PIN_BTN_SELECT) {
+      usbMscStop();
+      redrawUi();
+    }
+    return;
+  }
+
   if (longPress && buttonPin == PIN_BTN_SELECT) {
     uiMode = UI_CONFIG;
     configCursor = 0;
@@ -1014,14 +1046,6 @@ static void handleUiEvent(uint8_t buttonPin, bool shortPress, bool longPress) {
   }
 
   if (!shortPress) return;
-
-  if (uiMode == UI_USB_MSC) {
-    if (buttonPin == PIN_BTN_SELECT) {
-      usbMscStop();
-    }
-    redrawUi();
-    return;
-  }
 
   if (uiMode == UI_MAIN) {
     if (buttonPin == PIN_BTN_UP || buttonPin == PIN_BTN_DOWN) {
@@ -1103,7 +1127,7 @@ void setup(void) {
 
   // Clock GPIOC before preloading the inactive level on PC13.
   __HAL_RCC_GPIOC_CLK_ENABLE();
-  digitalWrite(PIN_ACTIVITY_LED, HIGH);
+  digitalWrite(PIN_ACTIVITY_LED, ACTIVITY_LED_OFF);
   pinMode(PIN_ACTIVITY_LED, OUTPUT);
 
   pinMode(PIN_BUS_DIR, OUTPUT);
@@ -1122,6 +1146,7 @@ void setup(void) {
 
   setDataBusInput();
   setDefaultConfig();
+  updateOutOfTapeSignal();
 
   // Configure I2C display pins for Arduino_Core_STM32.
   Wire.setSCL(PB6);
@@ -1133,9 +1158,7 @@ void setup(void) {
   display.setFont(u8g2_font_6x10_tf);
 
   sdPresent = checkSdPresent();
-  if (sdPresent) {
-    sdPresent = beginSdFilesystem();
-  }
+  sdMounted = sdPresent && beginSdFilesystem();
 
   loadConfig();
   writeConfiguredLevel(PIN_READER_ACK, false, config.reader.ackPulseActiveHigh);
@@ -1146,7 +1169,7 @@ void setup(void) {
   updateOutOfTapeSignal();
   prepareReaderBusIdle();
 
-  emulatorEnabled = sdPresent;
+  emulatorEnabled = sdMounted;
   redrawUi();
   DBG_BEGIN();
   DBG_PRINTLN("Paper tape emulator booting");
@@ -1157,17 +1180,19 @@ void loop(void) {
   bool nowSdPresent = checkSdPresent();
   if (nowSdPresent != sdPresent) {
     sdPresent = nowSdPresent;
+    sdMounted = false;
+    updateOutOfTapeSignal();
 
     if (!sdPresent) {
       closeTapeFiles();
       emulatorEnabled = false;
       if (usbMscEnabled) usbMscStop();
     } else {
-      beginSdFilesystem();
-      loadConfig();
+      sdMounted = beginSdFilesystem();
+      if (sdMounted) loadConfig();
       scanFiles();
       openSelectedFiles();
-      emulatorEnabled = !usbMscEnabled;
+      emulatorEnabled = sdMounted && !usbMscEnabled;
     }
 
     redrawUi();
@@ -1184,5 +1209,6 @@ void loop(void) {
     // TinyUSBDevice.task();
     // tud_task();
   }
+  updateOutOfTapeSignal();
   //delayMicroseconds(10000);
 }

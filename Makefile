@@ -2,9 +2,17 @@ DOCKER ?= docker
 IMAGE ?= hp21xx-firmware:1.1
 # STM32 core 2.11.0's STM32Tools package has no Linux ARM64 release.
 export DOCKER_DEFAULT_PLATFORM := linux/amd64
-VERSION := 2.0
+BOARD_REV ?= 2
+ifeq ($(BOARD_REV),1)
+VERSION := 1.3
+else ifeq ($(BOARD_REV),2)
+VERSION := 2.2
+else
+$(error BOARD_REV must be 1 for V1.x hardware or 2 for V2.x hardware)
+endif
 FQBN := STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8,opt=osstd,rtlib=nano,usb=none,xserial=generic,xusb=FS,dbg=none,upload_method=OpenOCDSTLink
 SDFAT_FLAGS := -DSDFAT_FILE_TYPE=1 -DFAT12_SUPPORT=1 -DUSE_UTF8_LONG_NAMES=1 -DUSE_BLOCK_DEVICE_INTERFACE=1
+FIRMWARE_FLAGS := $(SDFAT_FLAGS) -DBOARD_REV=$(BOARD_REV)
 RUN = $(DOCKER) run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -v "$(CURDIR):/workspace" -w /workspace $(IMAGE)
 FIRMWARE := build/firmware/hp21xx_papertape_emulator.ino.bin
 RELEASE := binaries/hp21xx_papertape_emulator.ino.v$(VERSION).bin
@@ -24,7 +32,7 @@ build/docker-image.stamp: Dockerfile scripts/arduino_setup.py .dockerignore
 
 firmware: build/docker-image.stamp
 	@mkdir -p build/docker-compile build/firmware
-	$(RUN) arduino-cli --config-file /opt/arduino/arduino-cli.yaml compile --fqbn '$(FQBN)' --build-property 'compiler.c.extra_flags=$(SDFAT_FLAGS)' --build-property 'compiler.cpp.extra_flags=$(SDFAT_FLAGS)' --build-path /workspace/build/docker-compile --output-dir /workspace/build/firmware src/hp21xx_papertape_emulator
+	$(RUN) arduino-cli --config-file /opt/arduino/arduino-cli.yaml compile --fqbn '$(FQBN)' --build-property 'compiler.c.extra_flags=$(FIRMWARE_FLAGS)' --build-property 'compiler.cpp.extra_flags=$(FIRMWARE_FLAGS)' --build-path /workspace/build/docker-compile --output-dir /workspace/build/firmware src/hp21xx_papertape_emulator
 
 release: firmware
 	cp "$(FIRMWARE)" "$(RELEASE)"
