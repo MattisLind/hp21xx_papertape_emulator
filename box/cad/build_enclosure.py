@@ -40,10 +40,10 @@ rows = [
     ('CoverThickness',2.0,'Bottom cover plate thickness'),
     ('HoleInset',3.0,'KiCad corner mounting-hole centre inset'),
     ('PostDiameter',4.8,'Paired posts at existing 2.5 mm PCB mounting holes'),
-    ('PilotDiameter',1.7,'PROVISIONAL pilot for ~2.2 mm self-tapping screw; tune for material'),
+    ('PilotDiameter',1.7,'Pilot for verified 2.3 x 10 mm cover screws; adjust for print material'),
     ('PilotDepth',8.0,'Blind pilot depth measured upwards from PCB top'),
     ('ScrewClearance',2.5,'Bottom-cover/post clearance bore; PCB hole is also 2.5'),
-    ('HeadDiameter',4.4,'PROVISIONAL countersunk screw head diameter'),
+    ('HeadDiameter',4.4,'Countersink head diameter for cover screws'),
     ('DisplayCenterX',32.472,'Centred between display mounting-hole columns; check actual screen centring'),
     ('DisplayUpperHoleY',36.8098,'KiCad upper display mounting-hole row'),
     ('DisplayOffset',4.0,'CONFIRMED: hole centre down to illuminated area top'),
@@ -253,9 +253,9 @@ for o in all_geometry:
     o.ViewObject.AngularDeflection=15
     o.ViewObject.DisplayMode='Flat Lines'
 upper.addProperty('App::PropertyString','FitStatus','Design notes')
-upper.FitStatus='Full-size SD slot 24.6 x 2.6 for SLA; card seat height/depth provisional. Other openings unchanged. Physical fit and screw dimensions need verification.'
+upper.FitStatus='Full-size SD slot 24.6 x 2.6 for SLA; card seat height/depth provisional. Cover screws: 2.3 x 10 mm countersunk, verified by owner. Connector fit still needs verification.'
 cover.addProperty('App::PropertyString','ScrewPath','Design notes')
-cover.ScrewPath='Countersunk head -> cover -> short clearance post -> PCB 2.5 hole -> long upper post pilot.'
+cover.ScrewPath='Four verified 2.3 x 10 mm countersunk screws -> cover -> short clearance post -> PCB 2.5 hole -> long upper post pilot.'
 sheet.addProperty('App::PropertyString','Editing','Help')
 sheet.Editing='Change column B; geometry uses native expressions. Recompute after editing. Yellow cells are provisional. Units are mm.'
 doc.recompute()
@@ -391,7 +391,7 @@ report={
     'mounting':{'corner_post_pairs':4,'display_screw_reliefs':3,'deleted_pcb_hole':'H1'},
     'print_process':'JLCPCB SLA resin; use material-specific process review before ordering',
     'checks':['single valid solid per half','no shell/cover volume overlap','no shell/PCB volume overlap','no cover/PCB volume overlap','measured PCB envelope and 0.3 mm clearance on each edge','joint at PCB top except supported SD sill at Z=0.35 with 0.2 mm end clearance','USB/ribbon nominal openings unchanged; SD slot uses documented SLA allowance','four paired clamping contacts and open coaxial bores; three OLED screw-head reliefs','spreadsheet panel-height change rebuilds shell correctly','full-size card insertion envelope clears both halves','slot centre follows current J3 position','old finger recess removed; material surrounds narrow slot','spreadsheet SD width change rebuilds aperture'],
-    'provisional':['SD card seat height and insertion stop; verify actual hardware','physical connector fit and mating plug/latch access','LED flange clearance','screw pilot and head dimensions','display screw-head relief depth','OLED horizontal centring and approximate overall-envelope lower edge'],
+    'provisional':['SD card seat height and insertion stop; verify actual hardware','physical connector fit and mating plug/latch access','LED flange clearance','display screw-head relief depth','OLED horizontal centring and approximate overall-envelope lower edge'],
 }
 # Compare with the preserved pre-revision model, if available locally.
 baseline_path=OUT/'revisions'/'before_full_size_sd.FCStd'

@@ -62,7 +62,7 @@
     "Actual ribbon connector body, mating plug and latch movement envelope.",
     "USB-C plug overmould envelope and socket position above PCB.",
     "Full-size SD card seat height and seated insertion depth on actual socket.",
-    "Specific SLA resin and self-tapping screw fit."
+    "Specific SLA resin."
   ],
   "photos": [
     "IMG_7702.JPG",
@@ -75,9 +75,18 @@
     "source": "User sketch IMG_7707.JPG and subsequent explicit clarification of PCB clamping and screw path.",
     "shell": "Main shell with front panel and side walls; removable bottom cover.",
     "cover_fastening": "Four original corner screws and coaxial post pairs retained. Deleted H1 is a display mounting hole, not a corner fastening hole.",
+    "cover_screws": {
+      "quantity": 4,
+      "nominal_diameter": 2.3,
+      "length": 10.0,
+      "head": "countersunk",
+      "source": "https://www.aliexpress.com/item/1005009161846905.html",
+      "verification": "Enclosure fit verified by the project owner",
+      "verified_date": "2026-12-04"
+    },
     "connector_cutouts": "USB-C/ribbon keep original nominal sizes. Full-size SD uses a 24.6 x 2.6 slot, upper notch and supported tray sill, replacing the microSD finger recess.",
     "pcb_retention": "PCB clamped between coaxial pairs of posts at all four existing corner mounting holes. Longer posts extend from upper shell to PCB top; very short posts extend from bottom cover to PCB underside.",
-    "manufacturing_method": "JLCPCB SLA resin; exact resin and screw remain to be selected.",
+    "manufacturing_method": "JLCPCB SLA resin; exact resin remains to be selected. Cover screws are verified 2.3 x 10 mm countersunk.",
     "lower_post_bore": "Clearance bore; screw threads engage the upper-shell post only.",
     "upper_post_bore": "Pilot hole sized for the selected self-tapping screw and shell material.",
     "post_contact": "Posts contact PCB locally around corner mounting holes; bottom-cover clearance must accommodate underside solder joints and display screw heads.",

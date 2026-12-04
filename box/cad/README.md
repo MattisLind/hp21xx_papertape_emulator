@@ -48,6 +48,8 @@ The draft envelope is **71.2 × 82.1 × 18.1 mm**, excluding protruding LEDs, bu
 
 The four long upper posts contact the PCB top. Four short bottom-cover posts contact the PCB underside. Screws enter through the bottom cover countersinks, pass through the short posts and existing PCB mounting holes, then thread into the upper posts. The cover screws also clamp the PCB; there are no separate PCB fasteners.
 
+Use **four 2.3 × 10 mm countersunk cover screws**. The project owner has verified [these screws](https://www.aliexpress.com/item/1005009161846905.html) for the enclosure. The display uses separate M2 × 5 mm screws, as listed in the main [parts list](../../README.md#parts-for-manual-assembly).
+
 Current heights: front panel outer face Z = 12, inner face Z = 10, upper post length 10, PCB underside Z = -1.6, short post length 2.5, cover inner face Z = -4.1, cover outside Z = -6.1. The bottom cover is a tray: its perimeter walls rise to PCB top level, Z = 0, and meet the upper shell there, except the local SD sill which rises to Z = 0.35. Seat the PCB on the lower posts in the tray, then fit the upper shell. Connector slots in the upper shell open at this joint.
 
 The manufactured PCB measures 66.6 × 77.5. The cavity is 67.2 × 78.1, giving 0.3 clearance per side. The inside corner radius tracks BoardGap (currently 0.3) to preserve clearance around square PCB corners.
@@ -104,9 +106,9 @@ The model before reducing the board clearance is preserved in `revisions/before_
 
 ## Fit checks before fabrication
 
-The underside clearance is 2.5 as specified by the user. Nominal connector envelopes are **USB-C 9 × 3**, **full-size SD 24.6 × 2.6**, and **ribbon 53 × 9**, each measured from PCB top. USB-C and ribbon openings retain those nominal dimensions. The SD slot is positioned above the PCB with the clearance and supported sill described above. The dimensions sheet remains editable if a fit check shows a need for additional clearance. Physical fit, mating plug/latch access, LED flange clearance, display screw-head recesses and screw dimensions still need verification. The intended process is JLCPCB SLA resin; a specific resin grade has not been selected.
+The underside clearance is 2.5 as specified by the user. Nominal connector envelopes are **USB-C 9 × 3**, **full-size SD 24.6 × 2.6**, and **ribbon 53 × 9**, each measured from PCB top. USB-C and ribbon openings retain those nominal dimensions. The SD slot is positioned above the PCB with the clearance and supported sill described above. The dimensions sheet remains editable if a fit check shows a need for additional clearance. Connector fit, mating plug/latch access, LED flange clearance and display screw-head recesses still need verification. The intended process is JLCPCB SLA resin; a specific resin grade has not been selected.
 
-The pilot is initially 1.7 diameter, clearance bores 2.5 and countersink head diameter 4.4, as a starting point for a small self-tapping countersunk screw of roughly 2.2 nominal diameter. Select an actual screw and adjust these values for its geometry and the enclosure material. Check length against the complete stack and blind-pilot depth; no specific purchased screw has been validated.
+The CAD uses a 1.7 pilot diameter, 2.5 clearance bores and a 4.4 countersink head diameter. The selected cover fastener is the verified 2.3 × 10 mm countersunk screw above. If changing the fastener or enclosure material, adjust `PilotDiameter`, `PilotDepth`, `ScrewClearance` and `HeadDiameter` to suit the new screw and complete clamping stack.
 
 The initial model with the flat bottom cover is preserved in `revisions/initial_flat_bottom_cover.FCStd`.
 

@@ -33,11 +33,13 @@ Photos show a right-angle ribbon header with moving ejector latches, display mou
 
 Interpretation: main shell with the front panel and side walls in one piece, closed by a separate bottom cover. Four countersunk self-tapping screws pass through the bottom cover, its short posts and the PCB mounting holes, then thread into longer posts in the upper shell. This supersedes the earlier removable-top-lid suggestion.
 
+The project owner has verified **2.3 × 10 mm countersunk cover screws** from [this supplier](https://www.aliexpress.com/item/1005009161846905.html). Four screws are required for the enclosure.
+
 The bottom cover has perimeter walls rising to PCB top level (Z = 0). The ribbon connector and USB-C retain their original 53 × 9 and 9 × 3 cutouts. The new full-size SD card uses a 24.6 × 2.6 slot centred at Y = 25.866 and spanning Z = 0.35 to 2.95. A supported continuation of the lower-tray wall forms its bottom edge, with 0.2 clearance at each end. The large microSD finger recess has been removed. The 2-thick bottom floor is preserved. Seat the PCB in the lower tray before fitting the upper shell; check actual mating plug and latch access during a physical fit check.
 
 Confirmed by the user: each existing corner mounting hole sits between a coaxial pair of posts. The upper-shell post is longer and contacts the PCB top; the bottom-cover post is very short and contacts the PCB underside. Tightening the cover screws clamps the PCB between these posts.
 
-Screw path from outside: countersunk head → bottom cover → clearance bore through short bottom post → existing 2.5 PCB mounting hole → self-tapping pilot hole in long upper post. Only the upper post provides thread engagement. Select screw diameter to clear the PCB holes, and set pilot bore and engagement depth for the chosen screw and enclosure material. Set countersink depth to retain sufficient material beneath the head.
+Screw path from outside: countersunk head → bottom cover → clearance bore through short bottom post → existing 2.5 PCB mounting hole → self-tapping pilot hole in long upper post. Only the upper post provides thread engagement. The verified screws are 2.3 mm in diameter and 10 mm long. If using different fasteners or enclosure material, adjust the pilot bore and engagement depth accordingly, retaining sufficient material beneath the countersunk head.
 
 The post pairs support the board locally around the four mounting holes. The remainder of the bottom cover must clear underside solder joints and the display mounting screw heads; the short-post height must provide that clearance. The upper posts must clear components near the mounting holes.
 
@@ -57,7 +59,7 @@ With the 2-thick floor and user-specified 2.5 clearance beneath the PCB undersid
 ## Remaining inputs
 
 - Confirm whether the illuminated area is horizontally centred between mounting holes.
-- Manufacturing process is JLCPCB SLA resin. Specific resin and screw size remain to be selected. PCB clamping and the shared screw path are confirmed above.
+- Manufacturing process is JLCPCB SLA resin. The specific resin remains to be selected. Cover screw size, PCB clamping and the shared screw path are confirmed above.
 - Full-size SD card seat height (currently estimated as 0.6 above PCB) and seated insertion depth. The deleted H1 screw-head recess has been removed from the lid.
 - Check that underside protrusions, including display screws, fit the specified 2.5 clearance.
 - Physical mating plug and latch access with the supplied nominal connector cutouts; adjust the spreadsheet if needed after a fit check.

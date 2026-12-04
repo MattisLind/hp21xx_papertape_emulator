@@ -353,6 +353,7 @@ The assembly BOM covers the surface-mount parts selected for factory assembly. T
 | Display screws | M2 × 5 mm, original four-point mounting arrangement | 8 for V1.x; 6 for three points on V2.x | [Original screw listing](https://www.aliexpress.com/item/32768907028.html) |
 | Display standoffs | Nylon hex, M2, 6 mm long | 4 for V1.x; 3 for V2.x | [Original standoff listing](https://www.aliexpress.com/item/1005003577479911.html) |
 | Display washers | Nylon, M2, 5 mm outside diameter × 1 mm thick | 8 for V1.x; 6 for three points on V2.x | [Original washer listing](https://www.aliexpress.com/item/1005008318320472.html) |
+| Enclosure cover screws | 2.3 × 10 mm countersunk; fit verified by the project owner | 4 | [Verified screw listing](https://www.aliexpress.com/item/1005009161846905.html) |
 
 The original purchasing list specified eight screws, four standoffs and eight washers. V2.x removes the upper-left OLED mounting hole **H1** to clear the full-size SD socket; **H3, H5 and H7** remain. The reduced quantities above describe those three mounting points. Check the actual screw/washer stack and underside clearance before fitting the enclosure. The display fasteners are separate from the enclosure's cover screws.
 
@@ -425,7 +426,7 @@ The documented V2 envelope is **71.2 × 82.1 × 18.1 mm**, excluding protruding 
 
 Fit the display standoffs, washers and screws listed in [parts for manual assembly](#parts-for-manual-assembly) before closing the case. The four corner PCB holes are separate from the OLED mounting holes.
 
-The enclosure needs **four countersunk self-tapping cover screws**. Each passes through the bottom cover, its short post and a 2.5 mm PCB corner hole, then threads into the longer post in the upper shell. The paired posts clamp the board without separate PCB mounting screws. The CAD notes start from roughly 2.2 mm nominal screw diameter, a 1.7 mm pilot and a 4.4 mm countersink head, but **no purchased screw type or length has been validated**. Choose actual screws and check length, head shape and engagement against the CAD and print material; the M2 × 5 mm display screws are not a specified substitute.
+Use **four 2.3 × 10 mm countersunk cover screws**, [verified by the project owner](https://www.aliexpress.com/item/1005009161846905.html). Each passes through the bottom cover, its short post and a 2.5 mm PCB corner hole, then threads into the longer post in the upper shell. The paired posts clamp the board without separate PCB mounting screws. These cover screws are separate from the M2 × 5 mm display screws.
 
 Seat the PCB on the short posts in the bottom tray, then fit the upper shell. Check the 2.5 mm underside clearance against display screw heads and solder joints, and verify button movement, LED clearance and access to USB-C, the SD card and ribbon connector latches before tightening the cover screws.
 
